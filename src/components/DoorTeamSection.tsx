@@ -1,18 +1,51 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { UserGroupIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { UserGroupIcon, TrashIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
 import { supabase } from "@/utils/supabaseClient";
+import { scanReturnPath } from "@/lib/scanner/scanRedirect";
+import {
+  scannerMemberStatus,
+  scannerMemberStatusLabel,
+  type ScannerMemberStatus,
+} from "@/lib/scanner/scannerMemberStatus";
 
 interface ScannerMember {
   id: string;
   invited_email: string;
   user_id: string | null;
+  revoked_at: string | null;
   created_at: string;
+  status?: ScannerMemberStatus;
 }
 
 interface DoorTeamSectionProps {
   eventId: string;
+}
+
+function statusBadgeClass(status: ScannerMemberStatus): string {
+  switch (status) {
+    case "pending":
+      return "badge-warning";
+    case "active":
+      return "badge-success";
+    case "removed":
+      return "badge-ghost";
+    default: {
+      const _never: never = status;
+      return _never;
+    }
+  }
+}
+
+function memberStatus(member: ScannerMember): ScannerMemberStatus {
+  if (member.status === "pending" || member.status === "active" || member.status === "removed") {
+    return member.status;
+  }
+  return scannerMemberStatus({
+    user_id: member.user_id,
+    revoked_at: member.revoked_at,
+  });
 }
 
 export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
@@ -22,6 +55,7 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const scanPath = scanReturnPath(eventId);
 
   const getAccessToken = useCallback(async (): Promise<string | null> => {
     const {
@@ -90,7 +124,9 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
       }
 
       setEmail("");
-      setMessage("Scanner access added. They can sign in at scan.tikiti.fun with their Tikiti account.");
+      setMessage(
+        "Scanner access saved. They get access when they sign in with this email (Google or password)."
+      );
       await loadMembers();
     } finally {
       setSubmitting(false);
@@ -121,6 +157,18 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
     await loadMembers();
   };
 
+  const copyScanLink = async () => {
+    const url = `${window.location.origin}${scanPath}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setError(null);
+      setMessage("Scanner link copied.");
+    } catch {
+      setError(null);
+      setMessage(url);
+    }
+  };
+
   return (
     <div className="card card-border bg-base-100 shadow-md mt-10">
       <div className="card-body">
@@ -129,9 +177,21 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
           Door team (scanner access)
         </h2>
         <p className="!grow-0 text-sm text-base-content/70">
-          Invite people to scan tickets for this event at scan.tikiti.fun. They sign in with their Tikiti
-          account (any role). Access is limited to this event only.
+          Add people by email. They sign in at the scanner link with Google or a password. Access is
+          only for this event, and only after that email is verified. Removing someone takes effect
+          on their next scan.
         </p>
+
+        <button
+          type="button"
+          onClick={() => {
+            void copyScanLink();
+          }}
+          className="btn btn-outline btn-sm self-start"
+        >
+          <ClipboardDocumentIcon className="h-5 w-5" />
+          Copy scanner link
+        </button>
 
         <form onSubmit={handleAdd} className="flex flex-col gap-3 sm:flex-row">
           <input
@@ -170,26 +230,29 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
           <p className="!grow-0 text-sm text-base-content/70">No scanner access granted yet.</p>
         ) : (
           <ul className="list">
-            {members.map((member) => (
-              <li key={member.id} className="list-row items-center">
-                <div className="list-col-grow">
-                  <p className="font-medium text-base-content">{member.invited_email}</p>
-                  <p className="text-xs text-base-content/70">
-                    {member.user_id
-                      ? "Signed in with this email"
-                      : "Waiting for them to sign in with this email"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleRevoke(member.id)}
-                  className="btn btn-ghost btn-sm btn-square text-error"
-                  aria-label={`Revoke ${member.invited_email}`}
-                >
-                  <TrashIcon className="h-5 w-5" />
-                </button>
-              </li>
-            ))}
+            {members.map((member) => {
+              const status = memberStatus(member);
+              return (
+                <li key={member.id} className="list-row items-center">
+                  <div className="list-col-grow">
+                    <p className="font-medium text-base-content">{member.invited_email}</p>
+                    <span className={`badge badge-sm mt-1 ${statusBadgeClass(status)}`}>
+                      {scannerMemberStatusLabel(status)}
+                    </span>
+                  </div>
+                  {status !== "removed" && (
+                    <button
+                      type="button"
+                      onClick={() => handleRevoke(member.id)}
+                      className="btn btn-ghost btn-sm btn-square text-error"
+                      aria-label={`Revoke ${member.invited_email}`}
+                    >
+                      <TrashIcon className="h-5 w-5" />
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

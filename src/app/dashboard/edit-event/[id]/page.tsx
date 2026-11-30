@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/utils/supabaseClient";
 import { getProductRole } from "@/utils/roles";
+import { isSuperAdminUser } from "@/utils/superAdmin";
 import { User } from "@supabase/supabase-js";
 import { 
   CalendarIcon, 
@@ -21,6 +22,7 @@ import {
 import DoorTeamSection from "@/components/DoorTeamSection";
 import EventListingFields from "@/components/EventListingFields";
 import { isEventCategory } from "@/constants/eventCategories";
+import { selectCatalogRows } from "@/lib/events/catalogEventColumns";
 import { formatSouthAfricanPhone, normalizeSouthAfricanPhone } from "@/lib/events/contactPhone";
 import {
   parseNumericFieldValue,
@@ -50,6 +52,7 @@ export default function EditEvent() {
   const [success, setSuccess] = useState(false);
   const [listingNotice, setListingNotice] = useState<string | null>(null);
   const [eventNotFound, setEventNotFound] = useState(false);
+  const [ownsEvent, setOwnsEvent] = useState(false);
   const router = useRouter();
   const params = useParams();
   const eventId = params.id as string;
@@ -67,9 +70,9 @@ export default function EditEvent() {
     showContactPhone: false,
   });
 
-  const loadEventData = useCallback(async (userId: string) => {
+  const loadEventData = useCallback(async (currentUser: User) => {
     try {
-      console.log('Loading event data for event ID:', eventId, 'and user ID:', userId);
+      console.log('Loading event data for event ID:', eventId, 'and user ID:', currentUser.id);
       
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
@@ -77,35 +80,59 @@ export default function EditEvent() {
         return;
       }
 
-      const response = await fetch(`/api/events/${eventId}`, {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      const payload = (await response.json().catch(() => null)) as {
-        event?: {
-          title?: string;
-          description?: string;
-          date?: string;
-          location?: string;
-          price?: number;
-          total_tickets?: number;
-          category?: string | null;
-          organizer_contact_phone?: string | null;
-          show_contact_phone?: boolean;
-        };
-      } | null;
+      const { data: event, error: loadError } = await selectCatalogRows<{
+        id: string;
+        title: string;
+        description: string;
+        date: string;
+        location: string;
+        price: number;
+        total_tickets: number;
+        organizer_id: string;
+        category?: string | null;
+      }>((columns) =>
+        supabase.from("events").select(columns).eq("id", eventId).maybeSingle()
+      );
 
-      const event = payload?.event;
-      const eventDateIso = event?.date;
-      if (!response.ok || !event || !eventDateIso) {
-        console.error('Event not found or not editable', response.status);
+      if (loadError || !event?.date) {
+        console.error("Event not found or not editable", loadError?.message);
         setEventNotFound(true);
         return;
       }
 
-      const eventDate = new Date(eventDateIso);
+      const owns = event.organizer_id === currentUser.id;
+      if (!owns && !isSuperAdminUser(currentUser)) {
+        console.error("User does not own this event");
+        setOwnsEvent(false);
+        setEventNotFound(true);
+        return;
+      }
+      setOwnsEvent(owns);
+
+      let category = event.category ?? null;
+      let storedPhone = "";
+      let showContactPhone = false;
+      if (owns) {
+        const response = await fetch(`/api/events/${eventId}`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        const payload = (await response.json().catch(() => null)) as {
+          event?: {
+            category?: string | null;
+            organizer_contact_phone?: string | null;
+            show_contact_phone?: boolean;
+          };
+        } | null;
+        if (response.ok && payload?.event) {
+          category = payload.event.category ?? category;
+          storedPhone = payload.event.organizer_contact_phone ?? "";
+          showContactPhone = payload.event.show_contact_phone === true;
+        }
+      }
+
+      const eventDate = new Date(event.date);
       const dateString = eventDate.toISOString().split('T')[0];
       const timeString = eventDate.toTimeString().split(' ')[0].substring(0, 5);
-      const storedPhone = event.organizer_contact_phone ?? "";
 
       setFormData({
         title: event.title ?? "",
@@ -115,9 +142,9 @@ export default function EditEvent() {
         location: event.location ?? "",
         priceInput: String(event.price ?? 0),
         totalTicketsInput: String(event.total_tickets ?? 0),
-        category: isEventCategory(event.category) ? event.category : "",
+        category: isEventCategory(category) ? category : "",
         organizerContactPhone: storedPhone ? formatSouthAfricanPhone(storedPhone) : "",
-        showContactPhone: event.show_contact_phone === true,
+        showContactPhone,
       });
 
     } catch (error) {
@@ -135,13 +162,13 @@ export default function EditEvent() {
         return;
       }
 
-      if (getProductRole(session.user) !== "organizer") {
+      if (getProductRole(session.user) !== "organizer" && !isSuperAdminUser(session.user)) {
         router.push('/dashboard');
         return;
       }
 
       setUser(session.user);
-      await loadEventData(session.user.id);
+      await loadEventData(session.user);
       setLoading(false);
     };
 
@@ -555,6 +582,11 @@ export default function EditEvent() {
                   </div>
                 )}
 
+                {!ownsEvent && (
+                  <p className="text-sm text-base-content/70">
+                    You can manage scanner access for this event. Event details stay with the owner.
+                  </p>
+                )}
                 <div className="flex flex-col gap-4 border-t border-base-300 pt-6 sm:flex-row">
                   <button
                     type="button"
@@ -566,7 +598,7 @@ export default function EditEvent() {
                   </button>
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || !ownsEvent}
                     className="btn btn-primary flex-1"
                   >
                     {submitting ? (
