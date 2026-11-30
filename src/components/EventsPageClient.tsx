@@ -12,9 +12,12 @@ import {
   UserIcon,
 } from "@heroicons/react/24/outline";
 import { EventsPageSkeleton } from "@/components/AppLoadingSkeleton";
+import EventCategoryBadge from "@/components/EventCategoryBadge";
 import { CtaLink } from "@/components/ui/CtaButton";
+import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS } from "@/constants/eventCategories";
 import { SELL_PATH } from "@/constants/landing";
 import { formatZar } from "@/constants/pricing";
+import { selectCatalogRows } from "@/lib/events/catalogEventColumns";
 import { citiesWithEvents, filterPublicEvents, type PriceFilter } from "@/utils/eventListingFilters";
 import { formatEventWhen, isUpcomingListing, splitEventsByTime } from "@/utils/upcomingEvents";
 
@@ -28,6 +31,7 @@ interface Event {
   total_tickets: number;
   organizer_id: string;
   poster_url?: string;
+  category?: string | null;
 }
 
 
@@ -46,15 +50,15 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
   const [loading, setLoading] = useState(initialEvents.length === 0);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPrice, setFilterPrice] = useState<PriceFilter>("all");
+  const [filterCategory, setFilterCategory] = useState("all");
   const when = searchParams.get("when") === "past" ? "past" : "upcoming";
 
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const { data, error } = await supabase
-          .from("events")
-          .select("*")
-          .order("created_at", { ascending: false });
+        const { data, error } = await selectCatalogRows<Event[]>((columns) =>
+          supabase.from("events").select(columns).order("created_at", { ascending: false })
+        );
         if (error) {
           console.error("Error fetching events:", error);
           return;
@@ -76,11 +80,16 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
 
   const { upcoming, past } = splitEventsByTime(events);
   const pool = when === "past" ? past : upcoming;
-  const allEvents = filterPublicEvents(pool, {
+  const pricedEvents = filterPublicEvents(pool, {
     searchTerm,
     filterPrice,
     upcomingOnly: false,
   });
+  const allEvents =
+    filterCategory === "all"
+      ? pricedEvents
+      : pricedEvents.filter((event) => event.category === filterCategory);
+  const filtersAreClear = !searchTerm && filterPrice === "all" && filterCategory === "all";
   const cityChips = citiesWithEvents(events);
   const pressedCity = cityChips.find(
     (city) => searchTerm.trim().toLowerCase() === city.toLowerCase()
@@ -177,6 +186,22 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                 </button>
               ))}
             </div>
+            <label htmlFor="events-category-filter" className="mt-3 block text-sm font-semibold text-green-50">
+              Category
+            </label>
+            <select
+              id="events-category-filter"
+              value={filterCategory}
+              onChange={(event) => setFilterCategory(event.target.value)}
+              className="select mt-1 h-11 min-h-11 w-full max-w-xs bg-white text-base-content"
+            >
+              <option value="all">All categories</option>
+              {EVENT_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {EVENT_CATEGORY_LABELS[category]}
+                </option>
+              ))}
+            </select>
             <p className="mt-4 text-sm text-green-50">
               Organising something?{" "}
               <Link href={SELL_PATH} className="font-bold text-white underline underline-offset-2">
@@ -232,16 +257,16 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
         {allEvents.length === 0 ? (
           <div className="mx-auto max-w-md py-10 text-center">
             <h3 className="text-2xl font-bold text-base-content">
-              {when === "upcoming" && !searchTerm && filterPrice === "all"
+              {when === "upcoming" && filtersAreClear
                 ? "No upcoming events right now"
                 : "No events found"}
             </h3>
             <p className="mt-3 text-base-content/70">
-              {when === "upcoming" && !searchTerm && filterPrice === "all"
+              {when === "upcoming" && filtersAreClear
                 ? "Check back soon, or list yours free. You keep 100% of the ticket price."
                 : "Try a different search or filter."}
             </p>
-            {when === "upcoming" && !searchTerm && filterPrice === "all" ? (
+            {when === "upcoming" && filtersAreClear ? (
               <div className="mt-6 flex flex-col gap-3">
                 <CtaLink href={SELL_PATH}>List your event free</CtaLink>
                 <button type="button" className="btn btn-outline btn-pill" onClick={() => setWhen("past")}>
@@ -278,6 +303,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                       </div>
                     ) : null}
                     <div className="card-body p-6">
+                      <EventCategoryBadge category={event.category} />
                       <h3 className="mb-3 line-clamp-2 text-xl font-bold text-base-content group-hover:text-primary">
                         {event.title}
                       </h3>

@@ -25,6 +25,9 @@ const input = {
   date: "2026-10-01T18:00:00.000Z",
   location: "Cape Town",
   posterUrl: "https://example.com/poster.jpg",
+  category: "music" as const,
+  organizerContactPhone: "+27821234567",
+  showContactPhone: false,
   ticketTypes: [
     { name: "General", price: 100, quantity: 40, description: null },
     { name: "VIP", price: 250, quantity: 10, description: "Front row" },
@@ -98,6 +101,9 @@ describe("createOrganizerEvent", () => {
       price: 100,
       total_tickets: 50,
       poster_url: input.posterUrl,
+      category: "music",
+      organizer_contact_phone: "+27821234567",
+      show_contact_phone: false,
     });
 
     const ticketInsert = inserts.find((call) => call.table === "ticket_types");

@@ -15,6 +15,8 @@ import { formatEventWhen, isUpcomingListing } from "@/utils/upcomingEvents";
 import { buildPaystackReference } from "@/utils/paystackChargeMetadata";
 import { ORGANIZER_COPY } from "@/constants/organizerCopy";
 import OrganizedBySection from "@/components/OrganizedBySection";
+import EventCategoryBadge from "@/components/EventCategoryBadge";
+import { selectCatalogRows } from "@/lib/events/catalogEventColumns";
 import type { PublicOrganizerCard } from "@/lib/events/publicOrganizer";
 
 interface Event {
@@ -27,6 +29,7 @@ interface Event {
   total_tickets: number;
   organizer_id: string;
   poster_url?: string;
+  category?: string | null;
 }
 
 interface TicketType {
@@ -102,11 +105,13 @@ export default function EventDetailClient({
   initialEvent = null,
   initialTicketTypes = [],
   organizer = null,
+  publicContactPhone = null,
 }: {
   eventId: string;
   initialEvent?: Event | null;
   initialTicketTypes?: TicketType[];
   organizer?: PublicOrganizerCard | null;
+  publicContactPhone?: string | null;
 }) {
   const [event, setEvent] = useState<Event | null>(initialEvent);
   const [ticketTypes, setTicketTypes] = useState<TicketType[]>(initialTicketTypes);
@@ -127,11 +132,14 @@ export default function EventDetailClient({
       console.log('Loading event details for ID:', eventId);
       
       // Load event
-      const { data: eventData } = await supabase
-        .from('events')
-        .select('*')
-        .eq('id', eventId)
-        .single();
+      const { data: eventData, error: eventError } = await selectCatalogRows<Event>((columns) =>
+        supabase.from("events").select(columns).eq("id", eventId).single()
+      );
+
+      if (eventError) {
+        console.error("Error loading event:", eventError.message);
+        return;
+      }
 
       console.log('Event details result:', { eventData });
 
@@ -449,6 +457,7 @@ export default function EventDetailClient({
               <TicketIcon className="h-4 w-4 shrink-0" aria-hidden />
               From {formatPrice(lowestTicketPrice)}
             </span>
+            <EventCategoryBadge category={event.category} tone="onPrimary" />
           </div>
         </div>
       </div>
@@ -529,9 +538,9 @@ export default function EventDetailClient({
         </div>
       </section>
 
-      {organizer ? (
+      {organizer || publicContactPhone ? (
         <div className="max-w-3xl lg:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 sm:mb-8">
-          <OrganizedBySection organizer={organizer} />
+          <OrganizedBySection organizer={organizer} eventContactPhone={publicContactPhone} />
         </div>
       ) : null}
 

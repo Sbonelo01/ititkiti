@@ -15,6 +15,9 @@ import OrganizerAppPromo from "@/components/OrganizerAppPromo";
 import OrganizerSellGate from "@/components/OrganizerSellGate";
 import EventCreatedOnboarding from "@/components/EventCreatedOnboarding";
 import { CtaButton } from "@/components/ui/CtaButton";
+import EventListingFields from "@/components/EventListingFields";
+import { isEventCategory } from "@/constants/eventCategories";
+import { normalizeSouthAfricanPhone } from "@/lib/events/contactPhone";
 import { 
   CalendarIcon,
   ArrowLeftIcon,
@@ -40,6 +43,9 @@ interface EventFormData {
   date: string;
   time: string;
   location: string;
+  category: string;
+  organizer_contact_phone: string;
+  show_contact_phone: boolean;
   poster_url?: string;
   ticket_types: TicketType[];
 }
@@ -63,6 +69,9 @@ export default function CreateEvent() {
     date: "",
     time: "",
     location: "",
+    category: "",
+    organizer_contact_phone: "",
+    show_contact_phone: false,
     ticket_types: [
       {
         id: `ticket-${Date.now()}`,
@@ -196,9 +205,24 @@ export default function CreateEvent() {
       !formData.date ||
       !formData.time ||
       !formData.location ||
+      !formData.category ||
+      !formData.organizer_contact_phone.trim() ||
       !posterFile
     ) {
       setError("Please fill in all required fields including the event poster");
+      setSubmitting(false);
+      return;
+    }
+
+    if (!isEventCategory(formData.category)) {
+      setError("Choose a category");
+      setSubmitting(false);
+      return;
+    }
+
+    const contactPhone = normalizeSouthAfricanPhone(formData.organizer_contact_phone);
+    if (!contactPhone) {
+      setError("Enter a South African contact number, like 082 123 4567 or +27 82 123 4567");
       setSubmitting(false);
       return;
     }
@@ -275,6 +299,9 @@ export default function CreateEvent() {
           date: eventDateTime,
           location: formData.location.trim(),
           poster_url: posterUrl,
+          category: formData.category,
+          organizer_contact_phone: contactPhone,
+          show_contact_phone: formData.show_contact_phone,
           ticket_types: formData.ticket_types.map((ticketType) => ({
             name: ticketType.name.trim(),
             price: parseNumericFieldValue(ticketType.priceInput),
@@ -426,6 +453,23 @@ export default function CreateEvent() {
                       required
                     />
                   </div>
+
+                  <EventListingFields
+                    category={formData.category}
+                    contactPhone={formData.organizer_contact_phone}
+                    showContactPhone={formData.show_contact_phone}
+                    categoryRequired
+                    phoneRequired
+                    onCategoryChange={(category) =>
+                      setFormData((prev) => ({ ...prev, category }))
+                    }
+                    onContactPhoneChange={(organizer_contact_phone) =>
+                      setFormData((prev) => ({ ...prev, organizer_contact_phone }))
+                    }
+                    onShowContactPhoneChange={(show_contact_phone) =>
+                      setFormData((prev) => ({ ...prev, show_contact_phone }))
+                    }
+                  />
                 </fieldset>
 
                 <fieldset className="fieldset text-base" aria-labelledby="create-event-when-where">

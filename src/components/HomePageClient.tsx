@@ -11,6 +11,8 @@ import ScannerAppLink from "@/components/ScannerAppLink";
 import { ORGANIZER_APP, SCANNER_APP_URL, scannerAppHost } from "@/constants/branding";
 import { GET_TICKETS_LABEL, SELL_PATH } from "@/constants/landing";
 import { formatEventWhen, selectUpcomingEvents } from "@/utils/upcomingEvents";
+import EventCategoryBadge from "@/components/EventCategoryBadge";
+import { selectCatalogRows } from "@/lib/events/catalogEventColumns";
 
 interface Event {
   id: string;
@@ -22,6 +24,7 @@ interface Event {
   total_tickets: number;
   organizer_id: string;
   poster_url?: string;
+  category?: string | null;
 }
 
 function formatPrice(price: number): string {
@@ -56,10 +59,9 @@ export default function HomePageClient({ initialEvents = [] }: { initialEvents?:
     let cancelled = false;
     const fetchEvents = async () => {
       try {
-        const { data, error } = await supabase
-          .from("events")
-          .select("*")
-          .order("created_at", { ascending: false });
+        const { data, error } = await selectCatalogRows<Event[]>((columns) =>
+          supabase.from("events").select(columns).order("created_at", { ascending: false })
+        );
         if (error || cancelled) return;
         setEvents(data || []);
       } catch (error) {
@@ -197,6 +199,7 @@ export default function HomePageClient({ initialEvents = [] }: { initialEvents?:
               {upcoming.map((event) => (
                 <article key={event.id} className="card card-border bg-base-100 shadow-md">
                   <div className="card-body [&_p]:grow-0">
+                    <EventCategoryBadge category={event.category} />
                     <h3 className="text-xl font-extrabold">{event.title}</h3>
                     <p className="text-sm text-base-content/70">{formatEventWhen(event.date)}</p>
                     <p className="text-sm text-base-content/70">{event.location}</p>

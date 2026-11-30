@@ -1,17 +1,11 @@
 import { getSupabaseAdmin } from "@/server/supabaseAdmin";
+import {
+  publicContactPhoneFromRow,
+  toPublicCatalogEvent,
+  type PublicCatalogEvent,
+} from "@/lib/events/publicCatalogEvent";
 
-export type PublicEvent = {
-  id: string;
-  title: string;
-  description: string;
-  date: string;
-  location: string;
-  price: number;
-  total_tickets: number;
-  organizer_id: string;
-  poster_url?: string | null;
-  created_at?: string;
-};
+export type PublicEvent = PublicCatalogEvent;
 
 export type PublicTicketType = {
   id: string;
@@ -40,12 +34,16 @@ export async function fetchPublicEventsList(): Promise<PublicEvent[]> {
     throw new Error(error.message);
   }
 
-  return (data ?? []) as PublicEvent[];
+  return (data ?? []).map((row) => toPublicCatalogEvent(row));
 }
 
 export async function fetchPublicEventById(
   eventId: string
-): Promise<{ event: PublicEvent; ticketTypes: PublicTicketType[] } | null> {
+): Promise<{
+  event: PublicEvent;
+  ticketTypes: PublicTicketType[];
+  publicContactPhone: string | null;
+} | null> {
   const supabase = getSupabaseAdmin();
 
   const { data: event, error: eventError } = await supabase
@@ -69,8 +67,9 @@ export async function fetchPublicEventById(
   }
 
   return {
-    event: event as PublicEvent,
+    event: toPublicCatalogEvent(event),
     ticketTypes: (ticketTypes ?? []) as PublicTicketType[],
+    publicContactPhone: publicContactPhoneFromRow(event),
   };
 }
 
@@ -86,9 +85,10 @@ export async function fetchPublicEventSitemapEntries(): Promise<PublicEventSitem
 }
 
 export function normalizePublicEventForClient(event: PublicEvent) {
+  const catalog = toPublicCatalogEvent(event);
   return {
-    ...event,
-    poster_url: event.poster_url ?? undefined,
+    ...catalog,
+    poster_url: catalog.poster_url ?? undefined,
   };
 }
 

@@ -1,4 +1,5 @@
 import type { User } from "@supabase/supabase-js";
+import type { EventCategory } from "@/constants/eventCategories";
 import { getSupabaseAdmin } from "@/server/supabaseAdmin";
 import {
   deliverOrganizerWelcomeEmail,
@@ -19,6 +20,9 @@ export type CreateOrganizerEventInput = {
   location: string;
   posterUrl: string;
   ticketTypes: CreateOrganizerTicketType[];
+  category: EventCategory;
+  organizerContactPhone: string;
+  showContactPhone: boolean;
 };
 
 export type CreateOrganizerEventResult =
@@ -74,6 +78,9 @@ export async function createOrganizerEvent(
       total_tickets: totalTickets,
       organizer_id: user.id,
       poster_url: input.posterUrl,
+      category: input.category,
+      organizer_contact_phone: input.organizerContactPhone,
+      show_contact_phone: input.showContactPhone,
     })
     .select("id, title")
     .single();
