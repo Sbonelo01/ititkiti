@@ -7,23 +7,30 @@ import {
   telHref,
   type PublicOrganizerCard,
 } from "@/lib/events/publicOrganizer";
+import { formatSouthAfricanPhone, normalizeSouthAfricanPhone } from "@/lib/events/contactPhone";
 
 type OrganizedBySectionProps = {
-  organizer: PublicOrganizerCard;
+  organizer: PublicOrganizerCard | null;
+  eventContactPhone?: string | null;
 };
 
-export default function OrganizedBySection({ organizer }: OrganizedBySectionProps) {
-  const card = publicOrganizerCardFromParts(organizer);
+export default function OrganizedBySection({
+  organizer,
+  eventContactPhone = null,
+}: OrganizedBySectionProps) {
+  const card = organizer ? publicOrganizerCardFromParts(organizer) : null;
   const [logoFailed, setLogoFailed] = useState(false);
+  const eventPhone = eventContactPhone ? normalizeSouthAfricanPhone(eventContactPhone) : null;
+  const eventPhoneHref = eventPhone ? telHref(eventPhone) : null;
 
   useEffect(() => {
     setLogoFailed(false);
-  }, [organizer.logoUrl]);
+  }, [organizer?.logoUrl]);
 
-  if (!card) return null;
+  if (!card && !eventPhoneHref) return null;
 
-  const logoUrl = card.logoUrl;
-  const phoneHref = card.publicPhone ? telHref(card.publicPhone) : null;
+  const logoUrl = card?.logoUrl;
+  const phoneHref = card?.publicPhone ? telHref(card.publicPhone) : null;
 
   return (
     <section
@@ -56,17 +63,23 @@ export default function OrganizedBySection({ organizer }: OrganizedBySectionProp
             >
               Organised by
             </h2>
-            <p className="mt-0.5 text-base sm:text-lg font-semibold text-base-content break-words">
-              {card.displayName}
-            </p>
-            {card.bio ? (
+            {card ? (
+              <p className="mt-0.5 text-base sm:text-lg font-semibold text-base-content break-words">
+                {card.displayName}
+              </p>
+            ) : (
+              <p className="mt-0.5 text-base sm:text-lg font-semibold text-base-content break-words">
+                Event contact
+              </p>
+            )}
+            {card?.bio ? (
               <p className="mt-2 text-sm leading-relaxed text-base-content/70 whitespace-pre-wrap break-words">
                 {card.bio}
               </p>
             ) : null}
-            {card.websiteUrl || card.publicEmail || phoneHref ? (
+            {card?.websiteUrl || card?.publicEmail || phoneHref || eventPhoneHref ? (
               <ul className="mt-3 flex flex-col gap-2 text-sm">
-                {card.websiteUrl ? (
+                {card?.websiteUrl ? (
                   <li className="min-w-0">
                     <a
                       href={card.websiteUrl}
@@ -78,7 +91,7 @@ export default function OrganizedBySection({ organizer }: OrganizedBySectionProp
                     </a>
                   </li>
                 ) : null}
-                {card.publicEmail ? (
+                {card?.publicEmail ? (
                   <li className="min-w-0">
                     <a
                       href={`mailto:${encodeURIComponent(card.publicEmail)}`}
@@ -94,7 +107,18 @@ export default function OrganizedBySection({ organizer }: OrganizedBySectionProp
                       href={phoneHref}
                       className="font-medium text-base-content hover:text-primary break-words"
                     >
-                      {card.publicPhone}
+                      {card?.publicPhone}
+                    </a>
+                  </li>
+                ) : null}
+                {eventPhoneHref && eventPhone ? (
+                  <li className="min-w-0">
+                    <a
+                      href={eventPhoneHref}
+                      className="font-medium text-base-content hover:text-primary break-words"
+                    >
+                      <span className="text-base-content/60">Event contact </span>
+                      {formatSouthAfricanPhone(eventPhone)}
                     </a>
                   </li>
                 ) : null}

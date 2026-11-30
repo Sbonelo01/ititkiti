@@ -15,7 +15,10 @@ import {
 } from '@heroicons/react/24/outline';
 import { EventsPageSkeleton } from "@/components/AppLoadingSkeleton";
 import AudienceSplit from "@/components/AudienceSplit";
+import EventCategoryBadge from "@/components/EventCategoryBadge";
 import { CtaLink } from "@/components/ui/CtaButton";
+import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS } from "@/constants/eventCategories";
+import { selectCatalogRows } from "@/lib/events/catalogEventColumns";
 
 interface Event {
   id: string;
@@ -27,7 +30,8 @@ interface Event {
   total_tickets: number;
   organizer_id: string;
   // Assuming a poster_url might be present from the CreateEvent page
-  poster_url?: string; 
+  poster_url?: string;
+  category?: string | null;
 }
 
 export default function EventsPageClient({ initialEvents = [] }: { initialEvents?: Event[] }) {
@@ -44,6 +48,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
   const [loading, setLoading] = useState(initialEvents.length === 0);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPrice, setFilterPrice] = useState<string>("all");
+  const [filterCategory, setFilterCategory] = useState<string>("all");
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
 
   useEffect(() => {
@@ -72,10 +77,9 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
     try {
       console.log('Fetching events...'); // Debug log
       
-      const { data, error } = await supabase
-        .from('events')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const { data, error } = await selectCatalogRows<Event[]>((columns) =>
+        supabase.from("events").select(columns).order("created_at", { ascending: false })
+      );
 
       console.log('Query result:', { data, error }); // Debug log
 
@@ -105,7 +109,10 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
       matchesPrice = event.price > 0;
     }
 
-    return matchesSearch && matchesPrice;
+    const matchesCategory =
+      filterCategory === "all" || event.category === filterCategory;
+
+    return matchesSearch && matchesPrice && matchesCategory;
   });
 
   const latestEvents = events.slice(0, Math.min(5, events.length));
@@ -194,6 +201,9 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                               <span className="badge badge-ghost bg-base-100 text-primary shadow-lg">
                                 {event.total_tickets} tickets
                               </span>
+                            </div>
+                            <div className="mb-3">
+                              <EventCategoryBadge category={event.category} tone="onPrimary" />
                             </div>
                             <h3 className="text-2xl sm:text-4xl font-bold text-white mb-3 sm:mb-4 leading-tight pr-16 sm:pr-0">
                               {event.title}
@@ -312,6 +322,20 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
               <option value="free">Free</option>
               <option value="paid">Paid</option>
             </select>
+            <label htmlFor="events-category-filter" className="label sr-only">Filter by category</label>
+            <select
+              id="events-category-filter"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className="select w-full sm:w-auto shadow-lg"
+            >
+              <option value="all">All categories</option>
+              {EVENT_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {EVENT_CATEGORY_LABELS[category]}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -322,11 +346,11 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
               <MagnifyingGlassIcon className="h-16 w-16 text-base-content/30 mx-auto mb-4" aria-hidden />
               <h3 className="text-2xl font-bold text-base-content mb-4">No events found</h3>
               <p className="text-base-content/70 mb-6">
-                {searchTerm
+                {searchTerm || filterPrice !== "all" || filterCategory !== "all"
                   ? "Try a different search term or browse all events."
                   : "No events are live yet — be the first to sell tickets on Tikiti."}
               </p>
-              {!searchTerm && (
+              {!searchTerm && filterPrice === "all" && filterCategory === "all" && (
                 <CtaLink href="/dashboard/create-event" variant="primary" className="w-full">
                   Create the first event
                 </CtaLink>
@@ -352,6 +376,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                     </div>
                   )}
                   <div className="card-body p-6">
+                    <EventCategoryBadge category={event.category} />
                     <h3 className="text-xl font-bold text-base-content mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-200">
                       {event.title}
                     </h3>

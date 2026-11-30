@@ -4,8 +4,13 @@ import { describe, expect, it } from "vitest";
 import OrganizedBySection from "./OrganizedBySection";
 import type { PublicOrganizerCard } from "@/lib/events/publicOrganizer";
 
-function render(organizer: PublicOrganizerCard): string {
-  return renderToStaticMarkup(createElement(OrganizedBySection, { organizer }));
+function render(
+  organizer: PublicOrganizerCard | null,
+  eventContactPhone?: string | null
+): string {
+  return renderToStaticMarkup(
+    createElement(OrganizedBySection, { organizer, eventContactPhone })
+  );
 }
 
 describe("OrganizedBySection", () => {
@@ -84,5 +89,26 @@ describe("OrganizedBySection", () => {
 
   it("renders nothing when there is no usable name", () => {
     expect(render({ displayName: "   " })).toBe("");
+  });
+
+  it("shows the event contact number only when one is passed", () => {
+    const hidden = render({ displayName: "Analytical Engines" }, null);
+    const shown = render({ displayName: "Analytical Engines" }, "+27821234567");
+    const invalid = render({ displayName: "Analytical Engines" }, "call me");
+
+    expect(hidden).not.toContain("tel:");
+    expect(hidden).not.toContain("Event contact");
+    expect(shown).toContain('href="tel:+27821234567"');
+    expect(shown).toContain("Event contact");
+    expect(shown).toContain("+27 82 123 4567");
+    expect(invalid).not.toContain("tel:");
+    expect(invalid).not.toContain("call me");
+  });
+
+  it("can show an opted-in event number without a public profile", () => {
+    const html = render(null, "+27821234567");
+    expect(html).toContain('href="tel:+27821234567"');
+    expect(html).toContain("+27 82 123 4567");
+    expect(render(null, null)).toBe("");
   });
 });

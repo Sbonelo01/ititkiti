@@ -25,6 +25,8 @@ import {
   organizerInvoicePill,
   payoutProfileFromMetadata,
 } from "@/constants/organizerCopy";
+import EventCategoryBadge from "@/components/EventCategoryBadge";
+import { selectCatalogRows } from "@/lib/events/catalogEventColumns";
 import { 
   CalendarIcon, 
   MapPinIcon, 
@@ -54,6 +56,7 @@ interface DashboardEvent {
   total_tickets: number;
   organizer_id: string;
   poster_url?: string;
+  category?: string | null;
 }
 
 interface DashboardTicket {
@@ -211,11 +214,13 @@ function OrganizerDashboard({
     try {
       console.log("Fetching organizer events for user:", user.id);
 
-      const { data, error } = await supabase
-        .from("events")
-        .select("*")
-        .eq("organizer_id", user.id)
-        .order("created_at", { ascending: false });
+      const { data, error } = await selectCatalogRows<DashboardEvent[]>((columns) =>
+        supabase
+          .from("events")
+          .select(columns)
+          .eq("organizer_id", user.id)
+          .order("created_at", { ascending: false })
+      );
 
       console.log("Organizer events result:", { data, error });
 
@@ -584,6 +589,7 @@ function OrganizerDashboard({
                   </figure>
                 )}
                 <div className="card-body">
+                  <EventCategoryBadge category={event.category} />
                   <div className="mb-4 flex items-start justify-between gap-2">
                     <h3 className="card-title line-clamp-2 text-base-content">
                       {event.title}
