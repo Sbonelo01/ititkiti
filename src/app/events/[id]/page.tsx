@@ -21,7 +21,7 @@ export default async function EventDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const { event: rawEvent, ticketTypes } = result;
+  const { event: rawEvent, ticketTypes, publicContactPhone } = result;
   const event = normalizePublicEventForClient(rawEvent);
   const minPrice = lowestTicketPrice(rawEvent, ticketTypes);
   const organizer = await fetchPublicOrganizerCard(rawEvent.organizer_id).catch(() => null);
@@ -45,6 +45,7 @@ export default async function EventDetailPage({ params }: PageProps) {
         eventId={id}
         initialEvent={event}
         organizer={organizer}
+        publicContactPhone={publicContactPhone}
         initialTicketTypes={ticketTypes.map((tt) => ({
           ...tt,
           description: tt.description ?? undefined,

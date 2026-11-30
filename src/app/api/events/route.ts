@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { declaredBodyTooLarge, readBoundedJson, REQUEST_LIMITS } from "@/server/http/boundedBody";
 import { applyRateLimit } from "@/utils/rateLimit";
+import { createEventListingSchema } from "@/lib/events/eventListingFields";
 import { requireOrganizerAuth } from "@/server/auth/sessionAuth";
 import { createOrganizerEvent } from "@/server/events/createOrganizerEvent";
 
@@ -21,7 +22,7 @@ const bodySchema = z.object({
   location: z.string().trim().min(1).max(1000),
   poster_url: z.string().trim().url().max(2000),
   ticket_types: z.array(ticketTypeSchema).min(1).max(100),
-});
+}).extend(createEventListingSchema.shape);
 
 export async function POST(req: NextRequest) {
   const rateLimited = await applyRateLimit(req, {
@@ -54,6 +55,9 @@ export async function POST(req: NextRequest) {
       date: parsed.data.date,
       location: parsed.data.location,
       posterUrl: parsed.data.poster_url,
+      category: parsed.data.category,
+      organizerContactPhone: parsed.data.organizer_contact_phone,
+      showContactPhone: parsed.data.show_contact_phone,
       ticketTypes: parsed.data.ticket_types.map((ticket) => ({
         name: ticket.name,
         price: ticket.price,

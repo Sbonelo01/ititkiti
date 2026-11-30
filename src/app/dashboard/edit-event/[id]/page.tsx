@@ -19,6 +19,9 @@ import {
   MapPinIcon
 } from '@heroicons/react/24/outline';
 import DoorTeamSection from "@/components/DoorTeamSection";
+import EventListingFields from "@/components/EventListingFields";
+import { isEventCategory } from "@/constants/eventCategories";
+import { formatSouthAfricanPhone, normalizeSouthAfricanPhone } from "@/lib/events/contactPhone";
 import {
   parseNumericFieldValue,
   parsePositiveIntFieldValue,
@@ -34,6 +37,9 @@ interface EventFormData {
   location: string;
   priceInput: string;
   totalTicketsInput: string;
+  category: string;
+  organizerContactPhone: string;
+  showContactPhone: boolean;
 }
 
 export default function EditEvent() {
@@ -42,6 +48,7 @@ export default function EditEvent() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [listingNotice, setListingNotice] = useState<string | null>(null);
   const [eventNotFound, setEventNotFound] = useState(false);
   const router = useRouter();
   const params = useParams();
@@ -55,47 +62,62 @@ export default function EditEvent() {
     location: "",
     priceInput: "",
     totalTicketsInput: "",
+    category: "",
+    organizerContactPhone: "",
+    showContactPhone: false,
   });
 
   const loadEventData = useCallback(async (userId: string) => {
     try {
       console.log('Loading event data for event ID:', eventId, 'and user ID:', userId);
       
-      const { data: allEvents, error: allEventsError } = await supabase
-        .from('events')
-        .select('*')
-        .eq('id', eventId);
-
-      console.log('All events with this ID:', { allEvents, allEventsError });
-      
-      if (allEventsError || !allEvents || allEvents.length === 0) {
-        console.error('Event not found in database');
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
         setEventNotFound(true);
         return;
       }
 
-      const event = allEvents[0];
-      console.log('Found event:', event);
-      console.log('Event organizer_id:', event.organizer_id, 'User ID:', userId);
+      const response = await fetch(`/api/events/${eventId}`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        event?: {
+          title?: string;
+          description?: string;
+          date?: string;
+          location?: string;
+          price?: number;
+          total_tickets?: number;
+          category?: string | null;
+          organizer_contact_phone?: string | null;
+          show_contact_phone?: boolean;
+        };
+      } | null;
 
-      if (event.organizer_id !== userId) {
-        console.error('User does not own this event');
+      const event = payload?.event;
+      const eventDateIso = event?.date;
+      if (!response.ok || !event || !eventDateIso) {
+        console.error('Event not found or not editable', response.status);
         setEventNotFound(true);
         return;
       }
 
-      const eventDate = new Date(event.date);
+      const eventDate = new Date(eventDateIso);
       const dateString = eventDate.toISOString().split('T')[0];
       const timeString = eventDate.toTimeString().split(' ')[0].substring(0, 5);
+      const storedPhone = event.organizer_contact_phone ?? "";
 
       setFormData({
-        title: event.title,
-        description: event.description,
+        title: event.title ?? "",
+        description: event.description ?? "",
         date: dateString,
         time: timeString,
-        location: event.location,
+        location: event.location ?? "",
         priceInput: String(event.price ?? 0),
         totalTicketsInput: String(event.total_tickets ?? 0),
+        category: isEventCategory(event.category) ? event.category : "",
+        organizerContactPhone: storedPhone ? formatSouthAfricanPhone(storedPhone) : "",
+        showContactPhone: event.show_contact_phone === true,
       });
 
     } catch (error) {
@@ -167,7 +189,61 @@ export default function EditEvent() {
       return;
     }
 
+    const phoneRaw = formData.organizerContactPhone.trim();
+    let organizerContactPhone: string | null = null;
+    if (phoneRaw) {
+      organizerContactPhone = normalizeSouthAfricanPhone(phoneRaw);
+      if (!organizerContactPhone) {
+        setError("Enter a South African contact number, like 082 123 4567 or +27 82 123 4567");
+        setSubmitting(false);
+        return;
+      }
+    }
+    if (formData.category && !isEventCategory(formData.category)) {
+      setError("Choose a valid category");
+      setSubmitting(false);
+      return;
+    }
+    if (formData.showContactPhone && !organizerContactPhone) {
+      setError("Add a contact number before showing it on the event page");
+      setSubmitting(false);
+      return;
+    }
+
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error("You need to be signed in to update this event");
+      }
+
+      const listingResponse = await fetch(`/api/events/${eventId}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          category: isEventCategory(formData.category) ? formData.category : null,
+          organizer_contact_phone: organizerContactPhone,
+          show_contact_phone: formData.showContactPhone,
+        }),
+      });
+      const listingPayload = (await listingResponse.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      if (listingResponse.status === 503) {
+        setListingNotice(
+          listingPayload?.error ||
+            "Category and contact number are not saved yet. Apply the database update, then edit the event again."
+        );
+      } else if (!listingResponse.ok) {
+        throw new Error(listingPayload?.error || "Failed to update category and contact number");
+      } else {
+        setListingNotice(null);
+      }
+
       const eventDateTime = new Date(`${formData.date}T${formData.time}`).toISOString();
 
       const eventData = {
@@ -187,7 +263,7 @@ export default function EditEvent() {
         .update(eventData)
         .eq('id', eventId)
         .eq('organizer_id', user?.id)
-        .select();
+        .select('id');
 
       console.log('Update result:', { data, error });
 
@@ -261,6 +337,9 @@ export default function EditEvent() {
               </div>
               <h2 className="text-2xl font-bold text-base-content">Event Updated Successfully!</h2>
               <p className="!grow-0 text-base-content/70">Your event has been updated and is now live.</p>
+              {listingNotice ? (
+                <p className="!grow-0 text-sm text-warning">{listingNotice}</p>
+              ) : null}
               <div className="animate-pulse">
                 <p className="text-sm text-base-content/70">Redirecting to dashboard...</p>
               </div>
@@ -362,6 +441,23 @@ export default function EditEvent() {
                     required
                   />
                 </fieldset>
+
+                <EventListingFields
+                  category={formData.category}
+                  contactPhone={formData.organizerContactPhone}
+                  showContactPhone={formData.showContactPhone}
+                  categoryRequired={false}
+                  phoneRequired={false}
+                  onCategoryChange={(category) =>
+                    setFormData((prev) => ({ ...prev, category }))
+                  }
+                  onContactPhoneChange={(organizerContactPhone) =>
+                    setFormData((prev) => ({ ...prev, organizerContactPhone }))
+                  }
+                  onShowContactPhoneChange={(showContactPhone) =>
+                    setFormData((prev) => ({ ...prev, showContactPhone }))
+                  }
+                />
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   <fieldset className="fieldset">

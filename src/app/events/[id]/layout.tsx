@@ -45,6 +45,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
         price: event.price,
         total_tickets: 0,
         organizer_id: "",
+        category: null,
       },
       (ticketTypes ?? []).map((row) => ({
         id: "",

@@ -25,6 +25,9 @@ const body = {
   date: "2026-10-01T18:00:00.000Z",
   location: "Cape Town",
   poster_url: "https://example.com/poster.jpg",
+  category: "music",
+  organizer_contact_phone: "082 123 4567",
+  show_contact_phone: true,
   ticket_types: [{ name: "General", price: 100, quantity: 40 }],
 };
 
@@ -78,6 +81,9 @@ describe("POST /api/events", () => {
       expect.objectContaining({
         title: "Jazz Night",
         posterUrl: body.poster_url,
+        category: "music",
+        organizerContactPhone: "+27821234567",
+        showContactPhone: true,
         ticketTypes: [{ name: "General", price: 100, quantity: 40, description: null }],
       })
     );
@@ -99,5 +105,45 @@ describe("POST /api/events", () => {
     const res = await POST(jsonPost({ ...body, ticket_types: [] }));
     expect(res.status).toBe(400);
     expect(createOrganizerEvent).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing category, an unknown category, and a non-South African number", async () => {
+    const missingCategory = await POST(jsonPost({ ...body, category: undefined }));
+    const unknownCategory = await POST(jsonPost({ ...body, category: "gigs" }));
+    const foreignNumber = await POST(
+      jsonPost({ ...body, organizer_contact_phone: "+1 202 555 0123" })
+    );
+    const missingNumber = await POST(jsonPost({ ...body, organizer_contact_phone: "" }));
+
+    expect(missingCategory.status).toBe(400);
+    expect(unknownCategory.status).toBe(400);
+    expect(foreignNumber.status).toBe(400);
+    expect(missingNumber.status).toBe(400);
+    expect(createOrganizerEvent).not.toHaveBeenCalled();
+  });
+
+  it("defaults public display of the contact number to hidden", async () => {
+    vi.mocked(createOrganizerEvent).mockResolvedValue({
+      ok: true,
+      event: { id: "evt-1", title: "Jazz Night" },
+      welcomeEmail: { sent: true },
+    });
+    const res = await POST(
+      jsonPost({
+        title: body.title,
+        description: body.description,
+        date: body.date,
+        location: body.location,
+        poster_url: body.poster_url,
+        category: body.category,
+        organizer_contact_phone: body.organizer_contact_phone,
+        ticket_types: body.ticket_types,
+      })
+    );
+    expect(res.status).toBe(201);
+    expect(createOrganizerEvent).toHaveBeenCalledWith(
+      organizer,
+      expect.objectContaining({ showContactPhone: false, organizerContactPhone: "+27821234567" })
+    );
   });
 });
