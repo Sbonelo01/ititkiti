@@ -336,7 +336,7 @@ export default function CreateEvent() {
   }
 
   return (
-    <div className="flex-1 bg-mint pb-32 md:pb-0">
+    <div className="flex-1 bg-base-200 pb-32 md:pb-0">
       <section className="relative overflow-hidden bg-primary py-6 text-primary-content sm:py-10">
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

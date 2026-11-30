@@ -64,6 +64,20 @@ describe("UI guard rails", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("keeps share buttons on darker fills", () => {
+    const share = readFileSync(path.resolve(process.cwd(), "src/components/EventShareBar.tsx"), "utf8");
+    expect(share).toContain("bg-[#075E54]");
+    expect(share).toContain("bg-[#166FE5]");
+    expect(share).not.toContain("#25D366");
+    expect(share).not.toContain("#1877F2");
+  });
+
+  it("does not let prose link colour cover buttons", () => {
+    const css = readFileSync(path.resolve(process.cwd(), "src/app/globals.css"), "utf8");
+    expect(css).toContain(".prose-tikiti a:not(.btn)");
+    expect(css).not.toMatch(/\.prose-tikiti a\s*\{/);
+  });
+
   it("uses the shared info layout and South African dates", () => {
     for (const file of ["src/app/contact/page.tsx", "src/app/terms/page.tsx", "src/app/privacy/page.tsx", "src/app/help/page.tsx", "src/app/faq/page.tsx"]) {
       const text = readFileSync(file, "utf8");

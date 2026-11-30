@@ -1,15 +1,14 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/utils/supabaseClient";
 import { allowlistedScanRedirect, scannerAccessPath } from "@/lib/scanner/scanRedirect";
 import { clearScannerBrowserSession } from "@/lib/scanner/ticketScan";
+import ScanDenied from "@/components/ScanDenied";
 import ScanLogin from "@/components/ScanLogin";
 import StaffTicketScanner from "@/components/StaffTicketScanner";
-import { SCAN_DENIED_BODY, SCAN_DENIED_TITLE } from "@/constants/scanCopy";
 
 type AccessState = "loading" | "anonymous" | "denied" | "ready" | "error";
 
@@ -45,6 +44,7 @@ function ScanScreen() {
   const eventId = searchParams.get("event");
   const returnPath = allowlistedScanRedirect(eventId ? `/scan?event=${eventId}` : "/scan");
   const [access, setAccess] = useState<AccessState>("loading");
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,9 +52,11 @@ function ScanScreen() {
     const applySession = (session: Session | null) => {
       if (cancelled) return;
       if (!session?.user || !session.access_token) {
+        setSignedInEmail(null);
         setAccess("anonymous");
         return;
       }
+      setSignedInEmail(session.user.email ?? null);
       setAccess("loading");
       void resolveScannerAccess(session, eventId).then((next) => {
         if (!cancelled) setAccess(next);
@@ -114,28 +116,13 @@ function ScanScreen() {
 
   if (access === "denied") {
     return (
-      <div className="on-dark fixed inset-0 z-[80] flex items-center justify-center bg-neutral px-6 text-center text-white">
-        <div className="max-w-sm">
-          <Image
-            src="/tikiti-wordmark-on-black.png"
-            alt="tikiti."
-            width={120}
-            height={40}
-            className="mx-auto mb-6 h-10 w-auto"
-          />
-          <h1 className="text-2xl font-bold">{SCAN_DENIED_TITLE}</h1>
-          <p className="mt-3 text-neutral-content/80">{SCAN_DENIED_BODY}</p>
-          <button
-            type="button"
-            onClick={() => {
-              void signOut();
-            }}
-            className="btn btn-ghost btn-pill mt-6 text-white"
-          >
-            Sign out
-          </button>
-        </div>
-      </div>
+      <ScanDenied
+        email={signedInEmail}
+        hasEvent={Boolean(eventId)}
+        onUseDifferentEmail={() => {
+          void signOut();
+        }}
+      />
     );
   }
 

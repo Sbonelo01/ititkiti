@@ -1,8 +1,17 @@
-import { SCANNER_APP_URL } from "@/constants/branding";
-
-export const SCAN_DENIED_TITLE = "Access denied";
-export const SCAN_DENIED_BODY =
-  "This account can't scan this event. Ask the organizer to invite your email. Signing in with Google does not grant access on its own.";
-export const SCAN_APP_HREF = SCANNER_APP_URL;
+export const SCAN_DENIED_TITLE = "This email isn't on the door team";
+export const SCAN_DENIED_SWITCH_LABEL = "Use a different email";
+export const SCAN_DENIED_HOME_LABEL = "Back to tikiti.fun";
+export const SCAN_DENIED_HOME_HREF = "https://tikiti.fun";
 export const SCAN_FRAME_HINT = "Point the camera at the ticket QR";
 export const SCAN_NEXT_LABEL = "Scan next ticket";
+
+export function scanDeniedBody(hasEvent: boolean): string {
+  if (hasEvent) {
+    return "Ask the organiser to add this exact email under Door team for this event, or sign in with the email they added. Google or password both work once the email matches.";
+  }
+  return "Ask the organiser to add this exact email under Door team. It isn't on any event yet, or sign in with the email they added. Google or password both work once the email matches.";
+}
+
+export function scanDeniedSignedInAs(email: string): string {
+  return `Signed in as ${email}`;
+}

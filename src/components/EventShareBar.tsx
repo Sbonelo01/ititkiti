@@ -149,7 +149,7 @@ export default function EventShareBar({
             <FaWhatsapp className="h-5 w-5" aria-hidden />
             <span className="text-sm">WhatsApp</span>
           </>,
-          "bg-[#25D366] text-white border-0 hover:brightness-110"
+          "border-0 bg-[#075E54] text-white hover:bg-[#054840]"
         )}
         {iconBtn(
           buildFacebookShareUrl(url),
@@ -158,7 +158,7 @@ export default function EventShareBar({
             <FaFacebook className="h-5 w-5" aria-hidden />
             <span className="text-sm">Facebook</span>
           </>,
-          "bg-[#1877F2] text-white border-0 hover:brightness-110"
+          "border-0 bg-[#166FE5] text-white hover:bg-[#1259C4]"
         )}
         {iconBtn(
           buildXShareUrl(url, tweetText),

@@ -30,7 +30,6 @@ interface Event {
   poster_url?: string;
 }
 
-const HERO_ALT = "";
 
 export default function EventsPageClient({ initialEvents = [] }: { initialEvents?: Event[] }) {
   return (
@@ -191,7 +190,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
               <source type="image/webp" srcSet="/marketing/events-hero-arrivals-480w.webp 480w, /marketing/events-hero-arrivals-800w.webp 800w" sizes="320px" />
               <img
                 src="/marketing/events-hero-arrivals-800w.jpg"
-                alt={HERO_ALT}
+                alt=""
                 width={320}
                 height={400}
                 loading="lazy"
@@ -203,7 +202,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
               <source type="image/webp" srcSet="/marketing/events-hero-community-480w.webp 480w, /marketing/events-hero-community-800w.webp 800w" sizes="216px" />
               <img
                 src="/marketing/events-hero-community-800w.jpg"
-                alt={HERO_ALT}
+                alt=""
                 width={216}
                 height={270}
                 loading="lazy"
@@ -218,14 +217,16 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
         </div>
       </section>
 
-      <div id="results" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div id="results" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="text-3xl font-extrabold tracking-tight text-base-content">
             {when === "past" ? "Past events" : "Upcoming events"}
           </h2>
-          <p aria-live="polite" className="text-sm font-semibold text-base-content/70">
-            {allEvents.length} {allEvents.length === 1 ? "event" : "events"}
-          </p>
+          {allEvents.length > 0 ? (
+            <p aria-live="polite" className="text-sm font-semibold text-base-content/70">
+              {allEvents.length} {allEvents.length === 1 ? "event" : "events"}
+            </p>
+          ) : null}
         </div>
 
         {allEvents.length === 0 ? (
@@ -294,13 +295,17 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                           <TicketIcon className="mr-2 h-4 w-4 text-cta" />
                           {formatPrice(event.price)}
                         </div>
-                        <div className="flex items-center">
-                          <UserIcon className="mr-2 h-4 w-4 text-cta" />
-                          {event.total_tickets} tickets available
-                        </div>
+                        {ended ? null : (
+                          <div className="flex items-center">
+                            <UserIcon className="mr-2 h-4 w-4 text-cta" />
+                            {event.total_tickets} tickets available
+                          </div>
+                        )}
                       </div>
                       <div className="flex items-center justify-between border-t border-base-300 pt-4">
-                        <span className="text-2xl font-bold text-primary">{formatPrice(event.price)}</span>
+                        <span className={`text-2xl font-bold ${ended ? "text-gray-500" : "text-primary"}`}>
+                          {formatPrice(event.price)}
+                        </span>
                         {ended ? null : (
                           <span className="btn btn-primary btn-sm pointer-events-none">Get tickets</span>
                         )}

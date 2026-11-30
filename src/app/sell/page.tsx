@@ -40,7 +40,7 @@ export default function SellPage() {
   const exampleFee = computeBuyerServiceFeeZar(exampleFace);
 
   return (
-    <div className="flex-1 bg-mint text-base-content">
+    <div className="flex-1 bg-base-200 text-base-content">
       <section className="py-8 sm:py-14">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
           <div>
