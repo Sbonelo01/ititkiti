@@ -10,7 +10,8 @@ import PaystackPaymentButton from "@/components/PaystackButton";
 import { CtaLink, CtaButton } from "@/components/ui/CtaButton";
 import EventShareBar from "@/components/EventShareBar";
 import { buildAppleMapsSearchUrl, buildGoogleMapsSearchUrl } from "@/utils/mapsLinks";
-import { computeBuyerServiceFeeZar } from "@/constants/pricing";
+import { computeBuyerServiceFeeZar, formatZar } from "@/constants/pricing";
+import { formatEventWhen, isUpcomingListing } from "@/utils/upcomingEvents";
 import { buildPaystackReference } from "@/utils/paystackChargeMetadata";
 import { ORGANIZER_COPY } from "@/constants/organizerCopy";
 import OrganizedBySection from "@/components/OrganizedBySection";
@@ -330,29 +331,9 @@ export default function EventDetailClient({
     });
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  const formatDate = (dateString: string) => formatEventWhen(dateString);
 
-  const formatDateCompact = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-ZA', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+  const formatDateCompact = (dateString: string) => formatEventWhen(dateString);
 
   const copyLocation = async () => {
     if (!event?.location) return;
@@ -373,9 +354,10 @@ export default function EventDetailClient({
       : event?.price ?? 0;
 
   const formatPrice = (price: number) => {
-    if (price === 0) return 'Free';
-    return `R${price.toFixed(2)}`;
+    if (price === 0) return "Free";
+    return formatZar(price);
   };
+  const eventHasEnded = event ? !isUpcomingListing(event.date) : false;
 
   // Calculate service fee and total
   const totalQuantity = getTotalQuantity();
@@ -435,7 +417,7 @@ export default function EventDetailClient({
   }
 
   return (
-    <div className="min-h-screen bg-base-200 pb-32 lg:pb-0">
+    <div className="bg-base-200 pb-32 lg:pb-0">
       {/* Hero */}
       <div className="relative min-h-[28vh] sm:min-h-[32vh]">
         {event.poster_url ? (
@@ -513,11 +495,11 @@ export default function EventDetailClient({
         <div className="card card-border bg-base-100 shadow-md">
           <div className="card-body p-4 sm:p-5 gap-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-info/10 text-info">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-primary ring-1 ring-green-200">
               <MapPinIcon className="h-6 w-6" aria-hidden />
             </div>
             <div className="flex-1 min-w-0">
-              <p id="event-location-heading" className="text-xs font-semibold uppercase tracking-wide text-info mb-0.5">
+              <p id="event-location-heading" className="text-xs font-semibold uppercase tracking-wide text-secondary mb-0.5">
                 Event location
               </p>
               <p className="text-base sm:text-lg font-semibold text-base-content leading-snug break-words">
@@ -617,6 +599,16 @@ export default function EventDetailClient({
           <div className="lg:col-span-1 order-1 lg:order-2">
             <div className="card card-border bg-base-100 shadow-md lg:sticky lg:top-24">
               <div className="card-body p-5 sm:p-6">
+              {eventHasEnded ? (
+                <div>
+                  <h2 className="text-xl font-bold text-base-content">This event has ended</h2>
+                  <p className="mt-2 text-sm text-base-content/70">Tickets are no longer on sale.</p>
+                  <CtaLink href="/events" variant="primary" className="mt-4 w-full">
+                    Browse upcoming events
+                  </CtaLink>
+                </div>
+              ) : (
+              <>
               <div className="mb-5">
                 <h2 className="text-xl font-bold text-base-content">Get tickets</h2>
                 <p className="text-base-content/60 text-sm mt-1">Instant QR codes after payment</p>
@@ -733,11 +725,13 @@ export default function EventDetailClient({
 
                   <CtaButton
                     onClick={handlePurchase}
-                    disabled={totalQuantity === 0 || ticketTypes.every(tt => tt.available_quantity === 0)}
+                    disabled={eventHasEnded || totalQuantity === 0 || ticketTypes.every(tt => tt.available_quantity === 0)}
                     variant="primary"
                     className="w-full py-4 text-lg font-bold"
                   >
-                    {ticketTypes.every(tt => tt.available_quantity === 0)
+                    {eventHasEnded
+                      ? "This event has ended"
+                      : ticketTypes.every(tt => tt.available_quantity === 0)
                       ? "Sold out"
                       : totalQuantity === 0
                         ? "Select tickets to continue"
@@ -778,6 +772,8 @@ export default function EventDetailClient({
                   </p>
                 </div>
               )}
+              </>
+              )}
               </div>
             </div>
           </div>
@@ -797,7 +793,7 @@ export default function EventDetailClient({
         />
       </section>
 
-      {user && totalQuantity > 0 && !showPaystack && (
+      {user && totalQuantity > 0 && !showPaystack && !eventHasEnded && (
         <div
           className="lg:hidden fixed left-0 right-0 z-40 border-t border-base-300 bg-base-100/95 backdrop-blur-md px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mobile-sticky-cta"
           role="region"
@@ -818,7 +814,7 @@ export default function EventDetailClient({
           </div>
         </div>
       )}
-      {!user && !showPaystack && (
+      {!user && !showPaystack && !eventHasEnded && (
         <div
           className="lg:hidden fixed left-0 right-0 z-40 border-t border-base-300 bg-base-100/95 backdrop-blur-md px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mobile-sticky-cta"
           role="region"

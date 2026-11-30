@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { CheckIcon } from "@heroicons/react/24/outline";
 import { supabase } from "@/utils/supabaseClient";
 import { HomePageSkeleton } from "@/components/AppLoadingSkeleton";
 import { LandingLink } from "@/components/landing/LandingLink";
 import PricingSection from "@/components/landing/PricingSection";
 import ScannerAppLink from "@/components/ScannerAppLink";
-import { ORGANIZER_APP, SCANNER_APP_URL } from "@/constants/branding";
+import { ORGANIZER_APP, SCANNER_APP_URL, scannerAppHost } from "@/constants/branding";
 import { GET_TICKETS_LABEL, SELL_PATH } from "@/constants/landing";
 import { formatEventWhen, selectUpcomingEvents } from "@/utils/upcomingEvents";
 import EventCategoryBadge from "@/components/EventCategoryBadge";
@@ -85,7 +85,7 @@ export default function HomePageClient({ initialEvents = [] }: { initialEvents?:
   return (
     <div className="bg-base-200 text-base-content">
       <section className="py-8 sm:py-14">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
           <div>
             <p className="badge badge-primary badge-soft font-bold uppercase tracking-wide">
               Paperless ticketing · South Africa
@@ -120,39 +120,46 @@ export default function HomePageClient({ initialEvents = [] }: { initialEvents?:
             </p>
           </div>
 
-          <div
-            className="relative hidden min-h-[420px] overflow-hidden rounded-[28px] border border-primary/20 bg-gradient-to-b from-primary/10 to-base-100 p-8 shadow-lg sm:block"
-            aria-hidden="true"
-          >
-            <div className="card max-w-[260px] bg-base-100 shadow-lg">
-              <div className="card-body p-4">
-                <div className="mb-1 flex items-center gap-2">
-                  <Image src="/tikiti-icon.png" alt="" width={28} height={28} />
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-base-content/60">
-                    Digital ticket
-                  </span>
-                </div>
-                <p className="text-lg font-extrabold">Your event</p>
-                <p className="text-sm text-base-content/60">QR on the guest’s phone · no printing</p>
-                <p className="text-sm font-extrabold text-secondary">You keep 100%</p>
-                <div className="mt-2 border-t-2 border-dashed border-base-300 pt-4">
-                  <div className="h-14 w-14 rounded-md bg-[repeating-linear-gradient(0deg,#14532d_0_4px,transparent_4px_8px),repeating-linear-gradient(90deg,#14532d_0_4px,transparent_4px_8px)]" />
-                </div>
-              </div>
-            </div>
-            <div className="absolute bottom-6 right-6 w-40 rotate-6 rounded-[28px] bg-neutral p-2.5 shadow-xl">
-              <div className="flex h-64 flex-col gap-2 rounded-[20px] bg-base-200 p-3 text-base-content">
-                <p className="text-xs font-bold">Tikiti Scanner</p>
-                <p className="text-[11px] text-secondary">{SCANNER_APP_URL.replace(/^https?:\/\//, "")} · web only</p>
-                <div className="grid flex-1 place-items-center rounded-xl border-2 border-dashed border-secondary text-[11px] font-bold text-secondary">
-                  Align QR
-                </div>
-                <div className="rounded-xl bg-primary py-2 text-center text-xs font-extrabold text-primary-content">
-                  Valid ticket
-                </div>
-              </div>
-            </div>
-          </div>
+          <figure className="relative -mx-4 sm:mx-auto sm:max-w-xl lg:mx-0 lg:max-w-none">
+            <picture>
+              <source
+                media="(min-width: 1024px)"
+                type="image/webp"
+                srcSet="/marketing/home-hero-door-scan-480w.webp 480w, /marketing/home-hero-door-scan-800w.webp 800w, /marketing/home-hero-door-scan-1200w.webp 1200w"
+                sizes="(min-width: 1024px) 500px, 100vw"
+              />
+              <source
+                media="(min-width: 1024px)"
+                srcSet="/marketing/home-hero-door-scan-480w.jpg 480w, /marketing/home-hero-door-scan-800w.jpg 800w, /marketing/home-hero-door-scan-1200w.jpg 1200w"
+                sizes="(min-width: 1024px) 500px, 100vw"
+              />
+              <source
+                type="image/webp"
+                srcSet="/marketing/home-hero-door-scan-mobile-480w.webp 480w, /marketing/home-hero-door-scan-mobile-800w.webp 800w"
+                sizes="100vw"
+              />
+              <img
+                src="/marketing/home-hero-door-scan-mobile-800w.jpg"
+                srcSet="/marketing/home-hero-door-scan-mobile-480w.jpg 480w, /marketing/home-hero-door-scan-mobile-800w.jpg 800w"
+                sizes="100vw"
+                alt="A guest holds up a phone showing a QR ticket while door staff scan it with another phone at a night event"
+                width={800}
+                height={600}
+                fetchPriority="high"
+                decoding="async"
+                className="photo-fade aspect-[4/3] w-full object-cover lg:aspect-[4/5]"
+              />
+            </picture>
+            <span className="absolute left-[9%] top-[14%] inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-secondary shadow-lg shadow-black/20 ring-1 ring-black/5">
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-cta text-white">
+                <CheckIcon className="h-3.5 w-3.5" aria-hidden />
+              </span>
+              Valid ticket
+            </span>
+            <figcaption className="absolute bottom-[9%] right-[9%] hidden rounded-full bg-white px-3 py-1 text-xs font-bold text-secondary shadow-md ring-1 ring-black/5 lg:block">
+              {scannerAppHost()} · web only
+            </figcaption>
+          </figure>
         </div>
       </section>
 

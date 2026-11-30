@@ -40,7 +40,8 @@ function ScannerButton({
     <button
       type="button"
       onClick={onClick}
-      className="btn btn-primary mt-2"
+      autoFocus
+      className="btn btn-primary btn-pill mt-2"
     >
       {children}
     </button>
@@ -50,7 +51,7 @@ function ScannerButton({
 function AttendeeDetails({ ticket }: { ticket: { attendee_name: string; email: string } | null }) {
   if (!ticket) return null;
   return (
-    <div className="mb-4 w-full rounded-box bg-base-200 px-4 py-3 text-center text-sm text-base-content/80">
+    <div className="mb-4 w-full rounded-box bg-mint px-4 py-3 text-center text-sm text-base-content">
       <p>Attendee: {ticket.attendee_name}</p>
       <p className="mt-2">Email: {ticket.email}</p>
     </div>
@@ -76,7 +77,7 @@ function ResultCard({
           <div className="mt-4">
             <AttendeeDetails ticket={outcome.ticket} />
           </div>
-          <ScannerButton onClick={onReset}>Scan Another</ScannerButton>
+          <ScannerButton onClick={onReset}>Scan next ticket</ScannerButton>
           </div>
         </article>
       );
@@ -89,7 +90,7 @@ function ResultCard({
           <div className="mt-4">
             <AttendeeDetails ticket={outcome.ticket} />
           </div>
-          <ScannerButton onClick={onReset}>Scan Another</ScannerButton>
+          <ScannerButton onClick={onReset}>Scan next ticket</ScannerButton>
           </div>
         </article>
       );
@@ -266,7 +267,7 @@ export default function StaffTicketScanner({ onLogout }: StaffTicketScannerProps
   const showVideo = cameraState === "starting" || cameraState === "live";
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black text-white">
+    <div className="on-dark fixed inset-0 z-[80] bg-neutral text-white">
       <video
         ref={videoRef}
         className={`absolute inset-0 h-full w-full object-cover ${showVideo ? "block" : "hidden"}`}
@@ -281,9 +282,9 @@ export default function StaffTicketScanner({ onLogout }: StaffTicketScannerProps
           <button
             type="button"
             onClick={onLogout}
-            className="btn btn-sm btn-outline pointer-events-auto border-white/30 bg-black/60 text-white"
+            className="btn btn-sm btn-pill btn-ghost pointer-events-auto text-white"
           >
-            Logout
+            Log out
           </button>
         </div>
         {offline && (
@@ -296,16 +297,16 @@ export default function StaffTicketScanner({ onLogout }: StaffTicketScannerProps
       {showVideo && phase === "idle" && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="relative h-[min(72vw,420px)] w-[min(72vw,420px)]">
-            <span className="absolute left-0 top-0 h-8 w-8 border-l-4 border-t-4 border-primary" />
-            <span className="absolute right-0 top-0 h-8 w-8 border-r-4 border-t-4 border-primary" />
-            <span className="absolute bottom-0 left-0 h-8 w-8 border-b-4 border-l-4 border-primary" />
-            <span className="absolute bottom-0 right-0 h-8 w-8 border-b-4 border-r-4 border-primary" />
+            <span className="absolute left-0 top-0 h-10 w-10 rounded-tl-[14px] border-l-4 border-t-4 border-accent" />
+            <span className="absolute right-0 top-0 h-10 w-10 rounded-tr-[14px] border-r-4 border-t-4 border-accent" />
+            <span className="absolute bottom-0 left-0 h-10 w-10 rounded-bl-[14px] border-b-4 border-l-4 border-accent" />
+            <span className="absolute bottom-0 right-0 h-10 w-10 rounded-br-[14px] border-b-4 border-r-4 border-accent" />
           </div>
           <p className="absolute inset-x-4 bottom-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
             <span className="inline-block rounded-full bg-black/60 px-5 py-2.5 text-sm">
               {cameraState === "starting"
                 ? "Starting camera…"
-                : "Position the QR code within the frame"}
+                : "Point the camera at the ticket QR"}
             </span>
           </p>
         </div>
@@ -342,7 +343,7 @@ export default function StaffTicketScanner({ onLogout }: StaffTicketScannerProps
             <button
               type="button"
               onClick={requestCamera}
-              className="btn btn-primary mt-6"
+              className="btn btn-primary btn-pill mt-6"
             >
               {cameraState === "idle" ? "Grant Permission" : "Try Again"}
             </button>

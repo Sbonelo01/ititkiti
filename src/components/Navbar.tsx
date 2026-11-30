@@ -12,9 +12,10 @@ import {
 } from "@heroicons/react/24/outline";
 import { LandingLink } from "@/components/landing/LandingLink";
 import { SELL_PATH } from "@/constants/landing";
+import { DESKTOP_SELL_LABEL, MOBILE_SELL_LABEL } from "@/constants/navCopy";
 
 function mobileNavLinkClass(active: boolean) {
-  return active ? "dock-active text-secondary" : "text-base-content";
+  return active ? "dock-active text-xs font-bold text-secondary" : "text-xs font-bold text-base-content";
 }
 
 export default function Navbar() {
@@ -265,7 +266,10 @@ export default function Navbar() {
           className={`bg-primary font-bold text-primary-content ${isSellActive ? "dock-active" : ""}`}
           aria-current={isSellActive ? "page" : undefined}
         >
-          <span className="dock-label">Sell — free to list</span>
+          <span className="dock-label whitespace-nowrap text-xs font-bold">
+            <span className="sm:hidden">{MOBILE_SELL_LABEL}</span>
+            <span className="hidden sm:inline">{DESKTOP_SELL_LABEL}</span>
+          </span>
         </Link>
         {!loading && user ? (
           <Link href="/dashboard" className={mobileNavLinkClass(isAccountActive)} aria-current={isAccountActive ? "page" : undefined}>

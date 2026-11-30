@@ -6,6 +6,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/utils/supabaseClient";
 import { allowlistedScanRedirect, scannerAccessPath } from "@/lib/scanner/scanRedirect";
 import { clearScannerBrowserSession } from "@/lib/scanner/ticketScan";
+import ScanDenied from "@/components/ScanDenied";
 import ScanLogin from "@/components/ScanLogin";
 import StaffTicketScanner from "@/components/StaffTicketScanner";
 
@@ -13,7 +14,7 @@ type AccessState = "loading" | "anonymous" | "denied" | "ready" | "error";
 
 function FullScreenStatus({ label }: { label: string }) {
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-black text-white">
+    <div className="on-dark fixed inset-0 z-[80] flex flex-col items-center justify-center bg-neutral text-white">
       <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
       <p className="mt-4 text-gray-300">{label}</p>
     </div>
@@ -43,6 +44,7 @@ function ScanScreen() {
   const eventId = searchParams.get("event");
   const returnPath = allowlistedScanRedirect(eventId ? `/scan?event=${eventId}` : "/scan");
   const [access, setAccess] = useState<AccessState>("loading");
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,9 +52,11 @@ function ScanScreen() {
     const applySession = (session: Session | null) => {
       if (cancelled) return;
       if (!session?.user || !session.access_token) {
+        setSignedInEmail(null);
         setAccess("anonymous");
         return;
       }
+      setSignedInEmail(session.user.email ?? null);
       setAccess("loading");
       void resolveScannerAccess(session, eventId).then((next) => {
         if (!cancelled) setAccess(next);
@@ -94,14 +98,14 @@ function ScanScreen() {
 
   if (access === "error") {
     return (
-      <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black px-6 text-center text-white">
+      <div className="on-dark fixed inset-0 z-[80] flex items-center justify-center bg-neutral px-6 text-center text-white">
         <div className="max-w-sm">
           <h1 className="text-2xl font-bold">Couldn&apos;t check access</h1>
-          <p className="mt-3 text-gray-400">Check the connection and try again.</p>
+          <p className="mt-3 text-neutral-content/80">Check the connection and try again.</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="btn btn-ghost mt-6 text-primary"
+            className="btn btn-ghost btn-pill mt-6 text-white"
           >
             Try again
           </button>
@@ -112,24 +116,13 @@ function ScanScreen() {
 
   if (access === "denied") {
     return (
-      <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black px-6 text-center text-white">
-        <div className="max-w-sm">
-          <h1 className="text-2xl font-bold">Access denied</h1>
-          <p className="mt-3 text-gray-400">
-            This account can&apos;t scan this event. Ask the organizer to invite your email.
-            Signing in with Google does not grant access on its own.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              void signOut();
-            }}
-            className="btn btn-ghost text-primary mt-6"
-          >
-            Sign out
-          </button>
-        </div>
-      </div>
+      <ScanDenied
+        email={signedInEmail}
+        hasEvent={Boolean(eventId)}
+        onUseDifferentEmail={() => {
+          void signOut();
+        }}
+      />
     );
   }
 

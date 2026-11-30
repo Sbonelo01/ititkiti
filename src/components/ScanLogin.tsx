@@ -77,7 +77,7 @@ export default function ScanLogin({ returnPath }: ScanLoginProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-neutral px-4 text-neutral-content">
+    <div className="on-dark fixed inset-0 z-[80] flex items-center justify-center bg-neutral px-4 text-neutral-content">
       <div className="card card-border w-full max-w-sm bg-neutral text-neutral-content">
         <div className="card-body">
           <h1 className="text-2xl font-bold">Staff scanner</h1>
@@ -146,7 +146,7 @@ export default function ScanLogin({ returnPath }: ScanLoginProps) {
 
           <p className="!grow-0 text-center text-sm text-neutral-content/70">
             No account yet?{" "}
-            <a href={createAccountHref} className="link link-primary font-semibold">
+            <a href={createAccountHref} className="font-semibold text-[#22C55E] underline">
               Create one
             </a>
           </p>

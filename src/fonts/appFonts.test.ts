@@ -8,7 +8,7 @@ const FACES = [
   {
     file: "plus-jakarta-sans-latin.woff2",
     variable: "--font-jakarta",
-    weight: "400 700",
+    weight: "400 800",
   },
   {
     file: "roboto-latin.woff2",

@@ -328,7 +328,7 @@ function LoginForm() {
           : "Create an account to buy QR tickets or list an event. Listing is free, and organizers keep 100% of ticket face value.";
 
   return (
-    <div className="bg-base-200 text-base-content">
+    <div className="flex-1 bg-base-200 text-base-content">
       <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <p className="badge badge-primary badge-soft">
           {sellSignup ? "Organizer sign-up" : isLogin ? "Sign in" : "Create account"}
