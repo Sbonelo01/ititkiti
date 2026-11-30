@@ -15,6 +15,7 @@ export const PUBLIC_EVENT_SELECT_COLUMNS = [
   "location",
   "price",
   "total_tickets",
+  "tickets_sold",
   "organizer_id",
   "poster_url",
   "created_at",
@@ -27,8 +28,11 @@ export const PUBLIC_EVENT_SELECT_COLUMNS = [
  * category is included when the column exists; callers fall back without it
  * so the catalog still loads before that column is present.
  */
+/** Catalog queries do not ask for show_contact_phone or tickets_sold. Both stay granted. */
+const CATALOG_SKIP = new Set<string>(["show_contact_phone", "tickets_sold"]);
+
 export const CATALOG_EVENT_COLUMNS = PUBLIC_EVENT_SELECT_COLUMNS.filter(
-  (column) => column !== "show_contact_phone"
+  (column) => !CATALOG_SKIP.has(column)
 ).join(", ");
 
 export const CATALOG_EVENT_COLUMNS_WITHOUT_CATEGORY =

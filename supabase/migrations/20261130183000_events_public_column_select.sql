@@ -18,11 +18,13 @@
 -- only through the service-role API, and a browser SELECT of that column
 -- is denied.
 --
--- Known columns after 20261130120000, excluding organizer_contact_phone:
--- id, title, description, date, location, price, total_tickets, organizer_id,
--- poster_url, created_at, category, show_contact_phone.
--- If production has another column, this GRANT does not include it, and a
--- browser query that names it will fail until the GRANT is extended.
+-- Production columns, excluding organizer_contact_phone:
+-- id, title, description, date, location, price, total_tickets, tickets_sold,
+-- organizer_id, poster_url, created_at, category, show_contact_phone.
+-- tickets_sold was already publicly readable. Nothing in this app selects it
+-- (sold counts are computed from tickets), and it stays in the grant for parity.
+-- A column added later is not readable by anon or authenticated until this
+-- GRANT list includes it.
 
 revoke select on table public.events from public, anon, authenticated;
 
@@ -36,6 +38,7 @@ grant select (
   location,
   price,
   total_tickets,
+  tickets_sold,
   organizer_id,
   poster_url,
   created_at,
