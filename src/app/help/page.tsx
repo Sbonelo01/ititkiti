@@ -1,5 +1,5 @@
 import Link from "next/link";
-import LegalPageHeader from "@/components/LegalPageHeader";
+import { InfoPageLayout } from "@/components/InfoPageLayout";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { BRAND } from "@/constants/branding";
 
@@ -11,15 +11,12 @@ export const metadata = buildPageMetadata({
 
 export default function HelpPage() {
   return (
-    <div className="bg-base-200">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <LegalPageHeader
-          eyebrow="Help"
-          title="Help centre"
-          lede="Need a hand with buying tickets, managing events, or validating entry? Start with the resources below."
-        />
-        <div className="card card-border bg-base-100 shadow-sm">
-          <div className="card-body gap-4 text-base">
+    <InfoPageLayout
+      eyebrow="Help"
+      title="Help centre"
+      lede="Need a hand with buying tickets, managing events, or validating entry? Start with the resources below."
+    >
+      <div className="space-y-4 text-base">
             <h2 className="text-xl font-semibold text-base-content">Popular topics</h2>
             <ul className="list-disc pl-5 text-base-content/80 space-y-2">
               <li>How to buy tickets and access your QR code</li>
@@ -33,9 +30,7 @@ export default function HelpPage() {
               </Link>
               .
             </p>
-          </div>
-        </div>
       </div>
-    </div>
+    </InfoPageLayout>
   );
 }

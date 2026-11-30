@@ -1,25 +1,22 @@
 "use client";
-import { useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, useEffect, Suspense, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/utils/supabaseClient";
 import Link from "next/link";
 import Image from "next/image";
-import { 
-  CalendarIcon, 
-  MapPinIcon, 
-  TicketIcon, 
+import {
+  CalendarIcon,
+  MapPinIcon,
+  TicketIcon,
   MagnifyingGlassIcon,
-  ArrowRightIcon,
   UserIcon,
-  PlayIcon
-} from '@heroicons/react/24/outline';
+} from "@heroicons/react/24/outline";
 import { EventsPageSkeleton } from "@/components/AppLoadingSkeleton";
-import AudienceSplit from "@/components/AudienceSplit";
 import { CtaLink } from "@/components/ui/CtaButton";
 import { SELL_PATH } from "@/constants/landing";
 import { formatZar } from "@/constants/pricing";
-import { filterPublicEvents, type PriceFilter } from "@/utils/eventListingFilters";
-import { formatEventWhen, isUpcomingListing } from "@/utils/upcomingEvents";
+import { citiesWithEvents, filterPublicEvents, type PriceFilter } from "@/utils/eventListingFilters";
+import { formatEventWhen, isUpcomingListing, splitEventsByTime } from "@/utils/upcomingEvents";
 
 interface Event {
   id: string;
@@ -30,9 +27,10 @@ interface Event {
   price: number;
   total_tickets: number;
   organizer_id: string;
-  // Assuming a poster_url might be present from the CreateEvent page
-  poster_url?: string; 
+  poster_url?: string;
 }
+
+const HERO_ALT = "";
 
 export default function EventsPageClient({ initialEvents = [] }: { initialEvents?: Event[] }) {
   return (
@@ -43,15 +41,32 @@ export default function EventsPageClient({ initialEvents = [] }: { initialEvents
 }
 
 function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [loading, setLoading] = useState(initialEvents.length === 0);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPrice, setFilterPrice] = useState<PriceFilter>("all");
-  const [showPast, setShowPast] = useState(false);
-  const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
+  const when = searchParams.get("when") === "past" ? "past" : "upcoming";
 
   useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("events")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (error) {
+          console.error("Error fetching events:", error);
+          return;
+        }
+        setEvents(data || []);
+      } catch (error) {
+        console.error("Error:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchEvents();
   }, []);
 
@@ -60,355 +75,244 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
     if (q) setSearchTerm(q);
   }, [searchParams]);
 
-  // Auto-advance carousel
-  useEffect(() => {
-    if (events.length > 0) {
-      const interval = setInterval(() => {
-        setCurrentCarouselIndex((prev) =>
-          prev === Math.min(4, events.length - 1) ? 0 : prev + 1
-        );
-      }, 5000);
-
-      return () => clearInterval(interval);
-    }
-  }, [events.length]);
-
-  const fetchEvents = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('events')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Error fetching events:', error);
-        return;
-      }
-
-      setEvents(data || []);
-    } catch (error) {
-      console.error('Error:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const filteredEvents = filterPublicEvents(events, {
+  const { upcoming, past } = splitEventsByTime(events);
+  const pool = when === "past" ? past : upcoming;
+  const allEvents = filterPublicEvents(pool, {
     searchTerm,
     filterPrice,
-    upcomingOnly: !showPast,
+    upcomingOnly: false,
   });
-
-  const latestEvents = filterPublicEvents(events, {
-    searchTerm: "",
-    filterPrice: "all",
-    upcomingOnly: true,
-  }).slice(0, 5);
-  const allEvents = filteredEvents;
+  const cityChips = citiesWithEvents(events);
+  const pressedCity = cityChips.find(
+    (city) => searchTerm.trim().toLowerCase() === city.toLowerCase()
+  );
 
   const formatDate = (dateString: string) => formatEventWhen(dateString);
-
-  const formatPrice = (price: number) => {
-    if (price === 0) return "Free";
-    return formatZar(price);
-  };
+  const formatPrice = (price: number) => (price === 0 ? "Free" : formatZar(price));
 
   const setPriceFilter = (value: string) => {
-    if (value === "all" || value === "free" || value === "paid") {
-      setFilterPrice(value);
-    }
+    if (value === "all" || value === "free" || value === "paid") setFilterPrice(value);
   };
 
-  if (loading) {
-    return <EventsPageSkeleton />;
-  }
+  const setWhen = (next: "upcoming" | "past") => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "past") params.set("when", "past");
+    else params.delete("when");
+    const query = params.toString();
+    router.replace(query ? `/events?${query}` : "/events", { scroll: false });
+  };
+
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const field = document.getElementById("events-search");
+    if (field instanceof HTMLInputElement) field.blur();
+    document.getElementById("results")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const chipClass = (pressed: boolean) =>
+    pressed
+      ? "inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-secondary"
+      : "inline-flex items-center rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25";
+
+  if (loading) return <EventsPageSkeleton />;
 
   return (
-    <div className="min-h-screen bg-base-200">
-      <section className="bg-gradient-to-br from-secondary to-primary py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">Find your next event</h1>
-          <p className="text-primary-content/80 mb-6 max-w-xl mx-auto">
-            Instant QR tickets after checkout — no queues, no paper.
-          </p>
-          <div className="max-w-2xl mx-auto flex flex-col sm:flex-row gap-2 rounded-box bg-base-100 p-2 shadow-lg">
-            <label htmlFor="events-search" className="label sr-only">Search events</label>
-            <input
-              id="events-search"
-              type="search"
-              placeholder="Search by name, city, or venue…"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="input flex-1"
-            />
+    <div className="bg-base-200">
+      <section className="on-dark relative overflow-hidden bg-secondary text-secondary-content">
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.10] [background-image:radial-gradient(#fff_1.2px,transparent_1.2px)] [background-size:22px_22px]"
+        />
+        <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/25 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.25fr_0.75fr] lg:py-10">
+          <div>
+            <p className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-green-50 ring-1 ring-white/20">
+              Events across South Africa
+            </p>
+            <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Find your next event</h1>
+            <p className="mt-3 max-w-xl text-base text-green-50 sm:text-lg">
+              Pay securely and get your QR ticket on your phone. No queues for paper, no printing.
+            </p>
+            <form
+              role="search"
+              onSubmit={submitSearch}
+              className="mt-6 flex max-w-2xl items-center gap-2 rounded-full bg-white p-1.5 pl-4 text-base-content shadow-xl shadow-black/10 ring-1 ring-black/5 focus-within:ring-4 focus-within:ring-accent/50"
+            >
+              <MagnifyingGlassIcon className="h-5 w-5 shrink-0 text-base-content/50" aria-hidden />
+              <label htmlFor="events-search" className="sr-only">Search events</label>
+              <input
+                id="events-search"
+                type="search"
+                placeholder="Search events or cities"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                className="h-11 min-w-0 flex-1 bg-transparent text-base"
+              />
+              <button type="submit" className="btn btn-primary btn-pill h-11 min-h-11 shrink-0 px-5 font-bold [--size:2.75rem]">
+                Search
+              </button>
+            </form>
+            <div role="group" aria-label="Quick filters" className="mt-4 flex flex-wrap gap-2">
+              <button type="button" aria-pressed={when === "upcoming"} onClick={() => setWhen("upcoming")} className={chipClass(when === "upcoming")}>
+                Upcoming
+              </button>
+              <button type="button" aria-pressed={when === "past"} onClick={() => setWhen("past")} className={chipClass(when === "past")}>
+                Past events
+              </button>
+              <button type="button" aria-pressed={filterPrice === "free"} onClick={() => setPriceFilter(filterPrice === "free" ? "all" : "free")} className={chipClass(filterPrice === "free")}>
+                Free
+              </button>
+              <button type="button" aria-pressed={filterPrice === "paid"} onClick={() => setPriceFilter(filterPrice === "paid" ? "all" : "paid")} className={chipClass(filterPrice === "paid")}>
+                Paid
+              </button>
+              {cityChips.map((city) => (
+                <button
+                  key={city}
+                  type="button"
+                  aria-pressed={pressedCity === city}
+                  onClick={() => setSearchTerm(pressedCity === city ? "" : city)}
+                  className={chipClass(pressedCity === city)}
+                >
+                  <MapPinIcon className="mr-1 h-4 w-4" aria-hidden />
+                  {city}
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-green-50">
+              Organising something?{" "}
+              <Link href={SELL_PATH} className="font-bold text-white underline underline-offset-2">
+                List your event free
+              </Link>
+              , you keep 100% of the ticket price.
+            </p>
           </div>
-          <div className="mt-6 flex justify-center">
-            <AudienceSplit compact />
+          <div className="relative hidden min-h-[18rem] lg:block" aria-hidden>
+            <picture className="photo-fade-live">
+              <source type="image/webp" srcSet="/marketing/events-hero-arrivals-480w.webp 480w, /marketing/events-hero-arrivals-800w.webp 800w" sizes="320px" />
+              <img
+                src="/marketing/events-hero-arrivals-800w.jpg"
+                alt={HERO_ALT}
+                width={320}
+                height={400}
+                loading="lazy"
+                decoding="async"
+                className="photo-fade photo-fade--deep absolute right-0 top-0 h-full w-[78%] object-cover"
+              />
+            </picture>
+            <picture className="photo-fade-live">
+              <source type="image/webp" srcSet="/marketing/events-hero-community-480w.webp 480w, /marketing/events-hero-community-800w.webp 800w" sizes="216px" />
+              <img
+                src="/marketing/events-hero-community-800w.jpg"
+                alt={HERO_ALT}
+                width={216}
+                height={270}
+                loading="lazy"
+                decoding="async"
+                className="photo-fade photo-fade--deep absolute bottom-0 left-0 h-[72%] w-[54%] object-cover"
+              />
+            </picture>
+            <span className="absolute bottom-8 right-6 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-secondary shadow-lg">
+              QR ticket on your phone
+            </span>
           </div>
         </div>
       </section>
-  
-      {/* Latest Events Carousel Section */}
-      {latestEvents.length > 0 && (
-        <section className="bg-gradient-to-br from-primary via-primary to-secondary py-16 shadow-2xl relative overflow-hidden">
-          {/* Animated background elements */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute top-10 left-10 w-20 h-20 bg-base-100 rounded-full animate-bounce"></div>
-            <div className="absolute top-20 right-20 w-16 h-16 bg-base-100/70 rounded-full animate-pulse"></div>
-            <div className="absolute bottom-10 left-1/4 w-12 h-12 bg-base-100/50 rounded-full animate-spin"></div>
-            <div className="absolute bottom-20 right-1/3 w-14 h-14 bg-base-100/60 rounded-full animate-bounce"></div>
-          </div>
-          
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12 relative z-10">
-              <h2 className="text-3xl sm:text-5xl font-bold text-white mb-4">
-                Latest events
-              </h2>
-              <p className="text-xl text-white/90 mb-8">
-                Discover the newest events happening around you
-              </p>
-            </div>
 
-            <div className="relative">
-              <div className="overflow-hidden rounded-2xl">
-                <div
-                  className="flex transition-transform duration-500 ease-in-out"
-                  style={{ transform: `translateX(-${currentCarouselIndex * 100}%)` }}
-                >
-                  {latestEvents.map((event) => (
-                    <div key={event.id} className="w-full flex-shrink-0">
-                      <div className="card card-border bg-white/10 backdrop-blur-sm shadow-2xl mx-2 sm:mx-4 border-white/20">
-                        <div className="card-body p-4 sm:p-8">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-center">
-                          <div className="relative pt-8 sm:pt-0">
-                            <div className="absolute top-0 right-0 z-10">
-                              <span className="badge badge-ghost bg-base-100 text-primary shadow-lg">
-                                {event.total_tickets} tickets
-                              </span>
-                            </div>
-                            <h3 className="text-2xl sm:text-4xl font-bold text-white mb-3 sm:mb-4 leading-tight pr-16 sm:pr-0">
-                              {event.title}
-                            </h3>
-                            <p className="text-white/90 mb-4 sm:mb-6 line-clamp-2 sm:line-clamp-3 text-base sm:text-lg">
-                              {event.description}
-                            </p>
-                            <div className="space-y-2 sm:space-y-4 mb-4 sm:mb-6 text-sm sm:text-base">
-                              <div className="flex items-center text-white/90">
-                                <CalendarIcon className="h-5 w-5 mr-2 sm:mr-3 shrink-0 text-white" />
-                                <span className="truncate">{formatDate(event.date)}</span>
-                              </div>
-                              <div className="flex items-center text-white/90">
-                                <MapPinIcon className="h-5 w-5 mr-2 sm:mr-3 shrink-0 text-white" />
-                                <span className="truncate">{event.location}</span>
-                              </div>
-                            </div>
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                              <span className="text-2xl sm:text-3xl font-bold text-white">
-                                {formatPrice(event.price)}
-                              </span>
-                              <Link
-                                href={`/events/${event.id}`}
-                                className="btn btn-pill bg-base-100 text-primary border-base-100 hover:bg-base-200 w-full sm:w-auto shadow-lg gap-2 touch-target"
-                              >
-                                Get tickets
-                                <PlayIcon className="h-4 w-4" aria-hidden />
-                              </Link>
-                            </div>
-                          </div>
-                          
-                          <div className="hidden lg:flex relative rounded-box p-8 text-center flex-col justify-center items-center h-full shadow-2xl overflow-hidden min-h-[14rem]">
-                            {event.poster_url && (
-                              <div className="absolute inset-0">
-                                <Image
-                                  src={event.poster_url}
-                                  alt={event.title + " poster"}
-                                  fill
-                                  className="object-cover"
-                                />
-                                <div className="absolute inset-0 bg-opacity-60"></div>
-                              </div>
-                            )}
-                            <div className="relative z-10">
-                              <div className="text-7xl font-bold text-white mb-2">
-                                {event.total_tickets}
-                              </div>
-                              <div className="text-white/90 text-lg">Tickets Available</div>
-                            </div>
-                          </div>
-                        </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Carousel Navigation */}
-              <div className="flex justify-center mt-8 space-x-3">
-                {latestEvents.map((_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    onClick={() => setCurrentCarouselIndex(index)}
-                    aria-label={`Show event ${index + 1}`}
-                    className={`h-2.5 w-2.5 sm:w-4 sm:h-4 rounded-full transition-colors duration-200 touch-target ${
-                      index === currentCarouselIndex
-                        ? "bg-white shadow-lg"
-                        : "bg-white/50 hover:bg-white/70"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* All Events Section */}
-      <main className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-base-content mb-4">
-              All Events
-            </h2>
-            <p className="text-base-content/70 text-lg">
-              Discover amazing events happening around you
-            </p>
-          </div>
-
-          {/* Search and Filter */}
-          <div className="flex flex-col sm:flex-row gap-6 mb-8">
-            <div className="flex-1 relative">
-              <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                <MagnifyingGlassIcon className="h-5 w-5 text-base-content/40" />
-              </div>
-              <label htmlFor="events-list-search" className="label sr-only">Search events</label>
-              <input
-                id="events-list-search"
-                type="text"
-                placeholder="Search events..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="input w-full pr-12 shadow-lg"
-              />
-            </div>
-            <label htmlFor="events-price-filter" className="label sr-only">Filter by price</label>
-            <select
-              id="events-price-filter"
-              value={filterPrice}
-              onChange={(e) => setPriceFilter(e.target.value)}
-              className="select w-full sm:w-auto shadow-lg"
-            >
-              <option value="all">All Prices</option>
-              <option value="free">Free</option>
-              <option value="paid">Paid</option>
-            </select>
-            <button
-              type="button"
-              className="btn btn-outline btn-pill"
-              aria-pressed={showPast}
-              onClick={() => setShowPast((current) => !current)}
-            >
-              {showPast ? "Showing past events" : "Show past events"}
-            </button>
-          </div>
+      <div id="results" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="text-3xl font-extrabold tracking-tight text-base-content">
+            {when === "past" ? "Past events" : "Upcoming events"}
+          </h2>
+          <p aria-live="polite" className="text-sm font-semibold text-base-content/70">
+            {allEvents.length} {allEvents.length === 1 ? "event" : "events"}
+          </p>
         </div>
 
         {allEvents.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="card card-border bg-base-100 shadow-md max-w-md mx-auto">
-              <div className="card-body items-center text-center">
-              <MagnifyingGlassIcon className="h-16 w-16 text-base-content/30 mx-auto mb-4" aria-hidden />
-              <h3 className="text-2xl font-bold text-base-content mb-4">No events found</h3>
-              <p className="text-base-content/70 mb-6">
-                {searchTerm || filterPrice !== "all"
-                  ? "Try a different search term or browse all events."
-                  : showPast
-                    ? "No events are live yet — be the first to sell tickets on Tikiti."
-                    : "No upcoming events right now. Check back soon, or list yours free."}
-              </p>
-              {!showPast && !searchTerm && filterPrice === "all" && events.some((event) => !isUpcomingListing(event.date)) && (
-                <button type="button" className="btn btn-outline btn-pill mb-3" onClick={() => setShowPast(true)}>
+          <div className="mx-auto max-w-md py-10 text-center">
+            <h3 className="text-2xl font-bold text-base-content">
+              {when === "upcoming" && !searchTerm && filterPrice === "all"
+                ? "No upcoming events right now"
+                : "No events found"}
+            </h3>
+            <p className="mt-3 text-base-content/70">
+              {when === "upcoming" && !searchTerm && filterPrice === "all"
+                ? "Check back soon, or list yours free. You keep 100% of the ticket price."
+                : "Try a different search or filter."}
+            </p>
+            {when === "upcoming" && !searchTerm && filterPrice === "all" ? (
+              <div className="mt-6 flex flex-col gap-3">
+                <CtaLink href={SELL_PATH}>List your event free</CtaLink>
+                <button type="button" className="btn btn-outline btn-pill" onClick={() => setWhen("past")}>
                   See past events
                 </button>
-              )}
-              {!searchTerm && filterPrice === "all" && !showPast && (
-                <CtaLink href={SELL_PATH} variant="primary" className="w-full">
-                  List yours free
-                </CtaLink>
-              )}
-              {!searchTerm && filterPrice === "all" && showPast && events.length === 0 && (
-                <CtaLink href="/dashboard/create-event" variant="primary" className="w-full">
-                  Create the first event
-                </CtaLink>
-              )}
               </div>
-            </div>
+            ) : null}
           </div>
         ) : (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {allEvents.map((event) => (
-              <Link key={event.id} href={`/events/${event.id}`} className="block group">
-                <div className="card card-border bg-base-100 shadow-sm overflow-hidden h-full">
-                  {event.poster_url && (
-                    <div className="relative w-full h-48 overflow-hidden">
-                      <Image
-                        src={event.poster_url}
-                        alt={event.title}
-                        fill
-                        className="object-cover group-hover:scale-110 transition-transform duration-300"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        priority={true}
-                      />
-                    </div>
-                  )}
-                  <div className="card-body p-6">
-                    <h3 className="text-xl font-bold text-base-content mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-200">
-                      {event.title}
-                    </h3>
-                    <p className="text-base-content/70 text-sm mb-4 line-clamp-3">
-                      {event.description}
-                    </p>
-                    
-                    <div className="space-y-3 mb-4">
-                      <div className="flex items-center text-sm text-base-content/70">
-                        <CalendarIcon className="h-4 w-4 mr-2 text-primary" />
-                        {formatDate(event.date)}
+            {allEvents.map((event) => {
+              const ended = !isUpcomingListing(event.date);
+              return (
+                <Link key={event.id} href={`/events/${event.id}`} className="group block">
+                  <div className="card card-border h-full overflow-hidden bg-base-100 shadow-sm ring-1 ring-black/5">
+                    {event.poster_url ? (
+                      <div className="relative h-48 w-full overflow-hidden">
+                        <Image
+                          src={event.poster_url}
+                          alt={event.title}
+                          fill
+                          className={`object-cover ${ended ? "grayscale-[60%]" : ""}`}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        />
+                        {ended ? (
+                          <span className="absolute left-3 top-3 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-700">
+                            Ended
+                          </span>
+                        ) : null}
                       </div>
-                      <div className="flex items-center text-sm text-base-content/70">
-                        <MapPinIcon className="h-4 w-4 mr-2 text-primary" />
-                        {event.location}
+                    ) : ended ? (
+                      <div className="px-6 pt-6">
+                        <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-700">Ended</span>
                       </div>
-                      <div className="flex items-center text-sm text-base-content/70">
-                        <TicketIcon className="h-4 w-4 mr-2 text-secondary" />
-                        {formatPrice(event.price)}
+                    ) : null}
+                    <div className="card-body p-6">
+                      <h3 className="mb-3 line-clamp-2 text-xl font-bold text-base-content group-hover:text-primary">
+                        {event.title}
+                      </h3>
+                      <p className="mb-4 line-clamp-3 text-sm text-base-content/70">{event.description}</p>
+                      <div className="mb-4 space-y-3 text-sm text-base-content/70">
+                        <div className="flex items-center">
+                          <CalendarIcon className="mr-2 h-4 w-4 text-cta" />
+                          {formatDate(event.date)}
+                        </div>
+                        <div className="flex items-center">
+                          <MapPinIcon className="mr-2 h-4 w-4 text-cta" />
+                          {event.location}
+                        </div>
+                        <div className="flex items-center">
+                          <TicketIcon className="mr-2 h-4 w-4 text-cta" />
+                          {formatPrice(event.price)}
+                        </div>
+                        <div className="flex items-center">
+                          <UserIcon className="mr-2 h-4 w-4 text-cta" />
+                          {event.total_tickets} tickets available
+                        </div>
                       </div>
-                      <div className="flex items-center text-sm text-base-content/70">
-                        <UserIcon className="h-4 w-4 mr-2 text-primary" />
-                        {event.total_tickets} tickets available
+                      <div className="flex items-center justify-between border-t border-base-300 pt-4">
+                        <span className="text-2xl font-bold text-primary">{formatPrice(event.price)}</span>
+                        {ended ? null : (
+                          <span className="btn btn-primary btn-sm pointer-events-none">Get tickets</span>
+                        )}
                       </div>
-                    </div>
-
-                    <div className="flex justify-between items-center pt-4 border-t border-base-300">
-                      <span className="text-2xl font-bold text-primary">
-                        {formatPrice(event.price)}
-                      </span>
-                      {isUpcomingListing(event.date) ? (
-                        <span className="btn btn-primary btn-sm gap-2 pointer-events-none">
-                          Get tickets
-                          <ArrowRightIcon className="h-4 w-4" aria-hidden />
-                        </span>
-                      ) : (
-                        <span className="btn btn-sm btn-disabled pointer-events-none">Event ended</span>
-                      )}
                     </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

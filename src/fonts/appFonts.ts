@@ -26,7 +26,7 @@ export const plusJakarta = localFont({
   src: [
     {
       path: "./plus-jakarta-sans-latin.woff2",
-      weight: "400 700",
+      weight: "400 800",
       style: "normal",
     },
   ],

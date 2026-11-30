@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUpcomingListing, selectUpcomingEvents } from "@/utils/upcomingEvents";
+import { formatEventWhen, isUpcomingListing, selectUpcomingEvents, splitEventsByTime } from "@/utils/upcomingEvents";
 
 const NOW = new Date("2026-11-11T12:00:00.000Z");
 
@@ -18,6 +18,28 @@ describe("selectUpcomingEvents", () => {
       "sooner",
       "later",
     ]);
+  });
+
+  it("formats a Johannesburg 24-hour time", () => {
+    const label = formatEventWhen("2026-11-20T15:00:00Z");
+    expect(label).toContain("20 November 2026");
+    expect(label).toContain("17:00");
+    expect(label).toContain("Friday");
+  });
+
+  it("splits upcoming and past, leaving an event that starts now as upcoming", () => {
+    const now = new Date("2026-11-20T15:00:00Z");
+    const events = [
+      { id: "now", date: "2026-11-20T15:00:00Z" },
+      { id: "later", date: "2026-12-01T10:00:00Z" },
+      { id: "earlier", date: "2026-11-01T10:00:00Z" },
+      { id: "bad", date: "not-a-date" },
+      { id: "missing", date: "" },
+    ];
+    const split = splitEventsByTime(events, now);
+    expect(split.upcoming.map((event) => event.id)).toEqual(["now", "later"]);
+    expect(split.past.map((event) => event.id)).toEqual(["earlier"]);
+    expect(splitEventsByTime([], now)).toEqual({ upcoming: [], past: [] });
   });
 
   it("does not mutate the source list", () => {

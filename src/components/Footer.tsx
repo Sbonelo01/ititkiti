@@ -57,7 +57,7 @@ export default function Footer() {
   if (pathname === "/scan") return null;
 
   return (
-    <footer className="bg-neutral pb-[var(--mobile-nav-offset)] text-neutral-content md:pb-0">
+    <footer className="on-dark bg-neutral pb-[var(--mobile-nav-offset)] text-neutral-content md:pb-0">
       <div className="footer footer-vertical mx-auto max-w-6xl px-4 py-12 sm:footer-horizontal sm:px-6">
         <div>
           <Link href="/" className="inline-flex" aria-label="Tikiti home">

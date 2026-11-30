@@ -325,17 +325,7 @@ export default function EventDetailClient({
 
   const formatDate = (dateString: string) => formatEventWhen(dateString);
 
-  const formatDateCompact = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-ZA', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+  const formatDateCompact = (dateString: string) => formatEventWhen(dateString);
 
   const copyLocation = async () => {
     if (!event?.location) return;
@@ -600,6 +590,16 @@ export default function EventDetailClient({
           <div className="lg:col-span-1 order-1 lg:order-2">
             <div className="card card-border bg-base-100 shadow-md lg:sticky lg:top-24">
               <div className="card-body p-5 sm:p-6">
+              {eventHasEnded ? (
+                <div>
+                  <h2 className="text-xl font-bold text-base-content">This event has ended</h2>
+                  <p className="mt-2 text-sm text-base-content/70">Tickets are no longer on sale.</p>
+                  <CtaLink href="/events" variant="primary" className="mt-4 w-full">
+                    Browse upcoming events
+                  </CtaLink>
+                </div>
+              ) : (
+              <>
               <div className="mb-5">
                 <h2 className="text-xl font-bold text-base-content">Get tickets</h2>
                 <p className="text-base-content/60 text-sm mt-1">Instant QR codes after payment</p>
@@ -749,11 +749,11 @@ export default function EventDetailClient({
                     </ul>
                   </div>
                   <CtaLink
-                    href={eventHasEnded ? "#event-location" : `/login?redirect=${encodeURIComponent(`/events/${eventId}`)}`}
+                    href={`/login?redirect=${encodeURIComponent(`/events/${eventId}`)}`}
                     variant="primary"
-                    className={`w-full py-3.5 text-base font-bold ${eventHasEnded ? "pointer-events-none opacity-60" : ""}`}
+                    className="w-full py-3.5 text-base font-bold"
                   >
-                    {eventHasEnded ? "This event has ended" : "Sign in & buy tickets"}
+                    Sign in & buy tickets
                   </CtaLink>
                   <p className="text-xs text-base-content/60 text-center">
                     New here?{" "}
@@ -762,6 +762,8 @@ export default function EventDetailClient({
                     </Link>
                   </p>
                 </div>
+              )}
+              </>
               )}
               </div>
             </div>

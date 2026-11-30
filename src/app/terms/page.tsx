@@ -1,4 +1,4 @@
-import LegalPageHeader from "@/components/LegalPageHeader";
+import { InfoPageLayout } from "@/components/InfoPageLayout";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { BRAND } from "@/constants/branding";
 import { PRICING_TIERS } from "@/constants/pricing";
@@ -11,11 +11,8 @@ export const metadata = buildPageMetadata({
 
 export default function TermsPage() {
   return (
-    <div className="bg-base-200">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <LegalPageHeader eyebrow="Legal" title="Terms of service" />
-        <div className="card card-border bg-base-100 shadow-sm">
-          <div className="card-body divide-y divide-base-200 text-base text-base-content/80">
+    <InfoPageLayout eyebrow="Legal" title="Terms of service">
+      <div className="space-y-4 text-base">
             <p>
               By using Tikiti, you agree to provide accurate account details and to use the platform lawfully.
             </p>
@@ -45,9 +42,7 @@ export default function TermsPage() {
                 ticket revenue.
               </p>
             </div>
-          </div>
-        </div>
       </div>
-    </div>
+    </InfoPageLayout>
   );
 }

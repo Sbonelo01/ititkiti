@@ -56,6 +56,9 @@
   --color-spotify-green: #1db954;
   --color-background: #ffffff;
   --color-foreground: #171717;
+  --color-cta: #15803d;
+  --color-cta-hover: #166534;
+  --color-mint: #f0fdf4;
 }
 
 :root {
@@ -157,8 +160,78 @@ body {
 .textarea:focus-visible,
 .select:focus-visible,
 .file-input:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-cta);
   outline-offset: 2px;
+}
+
+/* Filled CTAs hover to the deep green token, not a per-button colour. */
+.btn.btn-primary:hover,
+.btn.btn-primary:active {
+  background-color: var(--color-cta-hover);
+  border-color: var(--color-cta-hover);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-cta);
+  outline-offset: 2px;
+}
+
+.on-dark :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #fff;
+}
+
+/* Photo edges fade into whatever is behind them. The top stays fully clear
+   a little longer than the side fade so bright specks in the photo don't
+   read as a halo. */
+.photo-fade {
+  --fx: 30%;
+  --fy: 22%;
+  --fade-top: 10%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, rgb(0 0 0 / .3) calc(var(--fx) * .4), #000 var(--fx), #000 calc(100% - var(--fx)), rgb(0 0 0 / .3) calc(100% - var(--fx) * .4), transparent 100%),
+    linear-gradient(to bottom, transparent 0, transparent var(--fade-top), rgb(0 0 0 / .3) calc(var(--fade-top) + 6%), #000 var(--fy), #000 calc(100% - var(--fy)), rgb(0 0 0 / .3) calc(100% - var(--fy) * .4), transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0, rgb(0 0 0 / .3) calc(var(--fx) * .4), #000 var(--fx), #000 calc(100% - var(--fx)), rgb(0 0 0 / .3) calc(100% - var(--fx) * .4), transparent 100%),
+    linear-gradient(to bottom, transparent 0, transparent var(--fade-top), rgb(0 0 0 / .3) calc(var(--fade-top) + 6%), #000 var(--fy), #000 calc(100% - var(--fy)), rgb(0 0 0 / .3) calc(100% - var(--fy) * .4), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.photo-fade--deep {
+  --fx: 32%;
+  --fy: 30%;
+  --fade-top: 12%;
+}
+
+.photo-fade-fallback {
+  display: none;
+}
+
+@supports not ((-webkit-mask-composite: source-in) or (mask-composite: intersect)) {
+  .photo-fade-live {
+    display: none !important;
+  }
+  .photo-fade-fallback {
+    display: block;
+  }
+}
+
+.prose-tikiti h2 {
+  margin-top: 2rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.prose-tikiti p,
+.prose-tikiti li {
+  color: #374151;
+  line-height: 1.75rem;
+}
+
+.prose-tikiti a {
+  color: var(--color-cta);
+  text-decoration: underline;
 }
 
 @media print {

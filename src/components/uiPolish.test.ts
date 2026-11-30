@@ -24,9 +24,9 @@ describe("UI polish guards", () => {
     const css = source("src/app/globals.css");
     expect(css).toContain("--color-primary: #15803d");
     const events = source("src/components/EventsPageClient.tsx");
-    expect(events).toContain("upcomingOnly: !showPast");
+    expect(events).toContain('searchParams.get("when") === "past"');
     expect(events).toContain("formatEventWhen");
-    expect(events).toContain("Event ended");
+    expect(events).toContain("Ended");
     expect(events).not.toContain("toLocaleDateString('en-US'");
   });
 });

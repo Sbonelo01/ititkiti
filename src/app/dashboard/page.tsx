@@ -12,6 +12,7 @@ import { QRCodeCanvas } from "qrcode.react";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import Image from "next/image";
 import { computeBuyerServiceFeeZar } from "@/constants/pricing";
+import { formatEventWhen } from "@/utils/upcomingEvents";
 import { listInvoices } from "@/utils/invoicesApi";
 import type { OrganizerInvoiceRecord } from "@/server/invoices/types";
 import EventShareBar from "@/components/EventShareBar";
@@ -432,17 +433,7 @@ function OrganizerDashboard({
     router.push(`/dashboard/edit-event/${eventId}`);
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-ZA", {
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  const formatDate = (dateString: string) => formatEventWhen(dateString);
 
   const formatPrice = (price: number) => {
     if (price === 0) return "Free";
@@ -781,17 +772,7 @@ function AttendeeDashboard({ user }: { user: User }) {
     fetchUserTickets();
   }, [fetchUserTickets]);
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-ZA", {
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  const formatDate = (dateString: string) => formatEventWhen(dateString);
 
   const formatPrice = (price: number) => {
     if (price === 0) return "Free";

@@ -1,4 +1,4 @@
-import LegalPageHeader from "@/components/LegalPageHeader";
+import { InfoPageLayout } from "@/components/InfoPageLayout";
 import ScannerCallout from "@/components/ScannerCallout";
 import JsonLd from "@/components/seo/JsonLd";
 import PricingPolicy from "@/components/PricingPolicy";
@@ -58,16 +58,15 @@ const FAQ_ITEMS = [
 
 export default function FaqPage() {
   return (
-    <div className="bg-base-200">
+    <>
       <JsonLd data={buildFaqPageJsonLd(FAQ_ITEMS)} />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <LegalPageHeader
-          eyebrow="Help"
-          title="Frequently asked questions"
-          lede={`Common questions about buying tickets and selling events on ${BRAND.name}.`}
-        />
+      <InfoPageLayout
+        eyebrow="Help"
+        title="Frequently asked questions"
+        lede={`Common questions about buying tickets and selling events on ${BRAND.name}.`}
+      >
         <PricingPolicy className="mb-8" />
-        <div className="divide-y divide-gray-100 rounded-2xl border border-base-300 bg-base-100 px-5 shadow-sm sm:px-8">
+        <div className="divide-y divide-gray-100">
           {FAQ_ITEMS.map((item) => {
             const isScanner = item.question === "How do organizers scan tickets at the door?";
             const anchor = item.question.startsWith("How do organizer payouts")
@@ -94,7 +93,7 @@ export default function FaqPage() {
             );
           })}
         </div>
-      </div>
-    </div>
+      </InfoPageLayout>
+    </>
   );
 }
