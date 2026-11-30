@@ -35,43 +35,45 @@ export default function PricingSection({
   const examples = buildPricingExamples();
 
   return (
-    <section id={id} className="border-y border-gray-200 bg-white py-16 sm:py-20">
+    <section id={id} className="border-y border-base-300 bg-base-100 py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="inline-flex rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-green-700">
+        <p className="badge badge-primary badge-soft font-bold uppercase tracking-wide">
           {eyebrow}
         </p>
-        <h2 className="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight text-gray-950 sm:text-4xl">
+        <h2 className="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight text-base-content sm:text-4xl">
           {heading}
         </h2>
-        <p className="mt-4 max-w-2xl text-lg text-gray-600">{lede}</p>
-        <p className="mt-3 max-w-2xl text-base text-gray-600">{ORGANIZER_PAYOUT_COPY}</p>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <p className="mt-4 max-w-2xl text-lg text-base-content/70">{lede}</p>
+        <p className="mt-3 max-w-2xl text-base text-base-content/70">{ORGANIZER_PAYOUT_COPY}</p>
+        <div className="stats stats-vertical md:stats-horizontal mt-8 w-full border border-base-300 bg-base-200 shadow-md">
           {examples.map((example) => (
-            <article key={example.tierId} className="rounded-2xl border border-gray-200 bg-[#F7FBF8] p-6">
-              <p className="text-xs font-bold uppercase tracking-wide text-gray-500">{example.label}</p>
-              <p className="mt-2 text-4xl font-extrabold tracking-tight text-gray-950">
-                {example.tierAmountLabel}
-              </p>
-              <p className="mt-2 text-sm text-gray-600">Platform fee per ticket, paid by the buyer.</p>
-            </article>
+            <div key={example.tierId} className="stat">
+              <div className="stat-title uppercase tracking-wide">{example.label}</div>
+              <div className="stat-value text-base-content">{example.tierAmountLabel}</div>
+              <div className="stat-desc">
+                <span className="block whitespace-normal">Platform fee per ticket, paid by the buyer.</span>
+              </div>
+            </div>
           ))}
         </div>
         <div className="mt-5 grid gap-3 md:grid-cols-3">
           {examples.map((example) => (
-            <div key={`${example.tierId}-example`} className="rounded-2xl bg-green-50 p-4 text-sm text-gray-800">
-              <strong className="block text-base text-gray-950">
-                Example: {formatZar(example.faceZar)} ticket
-              </strong>
-              {exampleDetail(example, exampleMode)}
+            <div key={`${example.tierId}-example`} className="card bg-primary/10">
+              <div className="card-body p-4 text-sm text-base-content">
+                <strong className="block text-base text-base-content">
+                  Example: {formatZar(example.faceZar)} ticket
+                </strong>
+                <p>{exampleDetail(example, exampleMode)}</p>
+              </div>
             </div>
           ))}
         </div>
-        <p className="mt-5 max-w-3xl text-sm leading-relaxed text-gray-500">
+        <p className="mt-5 max-w-3xl text-sm leading-relaxed text-base-content/60">
           {BUYER_FEE_COPY} These examples are calculated from the same fee function used at checkout.
           After the event starts, generate a settlement invoice from your dashboard. Payouts are
           batched per invoice. Paystack transfer fees apply to Tikiti, not deducted from your ticket
-          price. See the <Link href="/faq" className="font-semibold text-green-800 underline">FAQ</Link>{" "}
-          and <Link href="/terms" className="font-semibold text-green-800 underline">Terms</Link>.
+          price. See the <Link href="/faq" className="link link-hover link-primary font-semibold">FAQ</Link>{" "}
+          and <Link href="/terms" className="link link-hover link-primary font-semibold">Terms</Link>.
         </p>
       </div>
     </section>

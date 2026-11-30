@@ -35,7 +35,7 @@ function StoreBadge({
   );
 
   const className =
-    "inline-flex items-center gap-3 rounded-xl border border-white/25 bg-black/80 px-4 py-3 text-white shadow-lg transition-all duration-200 hover:bg-black hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-green-400";
+    "btn btn-neutral h-auto min-h-12 justify-start gap-3 px-4 py-3 shadow-lg hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
   if (comingSoon || !href) {
     return (

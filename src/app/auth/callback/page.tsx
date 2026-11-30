@@ -131,21 +131,23 @@ function AuthCallbackHandler() {
   const loginHref = `/login?redirect=${encodeURIComponent(next)}`;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center px-4 py-16">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-gray-800">Google sign-in failed</h1>
-        <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-          {error}
-        </p>
-        <CtaLink href={loginHref} variant="primary" className="w-full">
-          Back to sign in
-        </CtaLink>
-        <p className="text-sm text-gray-500">
-          Or{" "}
-          <Link href="/" className="font-semibold text-green-700 hover:underline">
-            return home
-          </Link>
-        </p>
+    <div className="min-h-screen bg-base-200 flex items-center justify-center px-4 py-16">
+      <div className="card card-border bg-base-100 shadow-md w-full max-w-md">
+        <div className="card-body items-center text-center">
+          <h1 className="text-2xl font-bold text-base-content">Google sign-in failed</h1>
+          <p role="alert" className="alert alert-error alert-soft text-sm">
+            {error}
+          </p>
+          <CtaLink href={loginHref} variant="primary" className="w-full">
+            Back to sign in
+          </CtaLink>
+          <p className="text-sm text-base-content/60">
+            Or{" "}
+            <Link href="/" className="link link-hover link-primary font-semibold">
+              return home
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

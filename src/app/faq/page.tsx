@@ -57,27 +57,29 @@ const FAQ_ITEMS = [
 
 export default function FaqPage() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-green-50 to-white">
+    <main className="min-h-screen bg-base-200">
       <JsonLd data={buildFaqPageJsonLd(FAQ_ITEMS)} />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">Frequently Asked Questions</h1>
-        <p className="text-gray-600 mb-6">
+        <h1 className="text-4xl font-bold text-base-content mb-4">Frequently Asked Questions</h1>
+        <p className="text-base-content/70 mb-6">
           Common questions about buying tickets and selling events on {BRAND.name}.
         </p>
         <PricingPolicy className="mb-8" />
-        <div className="bg-white rounded-2xl shadow-md p-6 space-y-5 text-gray-700">
-          {FAQ_ITEMS.map((item) => (
-            <div
-              key={item.question}
-              id={item.question.startsWith("How do organizer payouts") ? "invoices" : undefined}
-            >
-              <h2 className="font-semibold text-gray-900">{item.question}</h2>
-              <p>{item.answer}</p>
-              {item.question === "How do organizers scan tickets at the door?" && (
-                <ScannerAppLink className="mt-4 justify-start" />
-              )}
-            </div>
-          ))}
+        <div className="card card-border bg-base-100 shadow-md">
+          <div className="card-body gap-5 text-base text-base-content/80">
+            {FAQ_ITEMS.map((item) => (
+              <div
+                key={item.question}
+                id={item.question.startsWith("How do organizer payouts") ? "invoices" : undefined}
+              >
+                <h2 className="text-base font-semibold text-base-content">{item.question}</h2>
+                <p>{item.answer}</p>
+                {item.question === "How do organizers scan tickets at the door?" && (
+                  <ScannerAppLink className="mt-4 justify-start" />
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </main>

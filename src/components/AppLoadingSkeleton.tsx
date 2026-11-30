@@ -2,7 +2,7 @@ import { Skeleton, SkeletonOnGreen } from "@/components/Skeleton";
 
 function EventCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+    <div className="card card-border bg-base-100 shadow-md overflow-hidden">
       <Skeleton className="h-48 w-full rounded-none rounded-t-2xl" />
       <div className="p-6 space-y-3">
         <Skeleton className="h-6 w-4/5" />
@@ -13,7 +13,7 @@ function EventCardSkeleton() {
           <Skeleton className="h-3 w-1/2" />
           <Skeleton className="h-3 w-3/5" />
         </div>
-        <div className="flex justify-between items-center pt-4 border-t border-gray-100">
+        <div className="flex justify-between items-center pt-4 border-t border-base-300">
           <Skeleton className="h-8 w-20" />
           <Skeleton className="h-10 w-28 rounded-xl" />
         </div>
@@ -51,14 +51,14 @@ function BrowseSectionSkeleton() {
 /** Login / auth layout while Suspense resolves */
 export function AuthPageSkeleton() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center px-4 py-16">
+    <div className="min-h-screen bg-base-200 flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md space-y-6">
         <div className="flex justify-center">
           <Skeleton className="h-14 w-14 rounded-2xl" />
         </div>
         <Skeleton className="h-8 w-48 mx-auto rounded-lg" />
         <Skeleton className="h-4 w-64 mx-auto rounded-lg" />
-        <div className="bg-white rounded-2xl shadow-xl p-8 space-y-4 border border-gray-100">
+        <div className="card card-border bg-base-100 shadow-md p-8 space-y-4">
           <Skeleton className="h-11 w-full rounded-xl" />
           <Skeleton className="h-11 w-full rounded-xl" />
           <Skeleton className="h-12 w-full rounded-xl" />
@@ -72,8 +72,8 @@ export function AuthPageSkeleton() {
 /** Next.js `app/loading.tsx` — generic page shape while routes resolve */
 export function RouteLoadingSkeleton() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
-      <section className="relative bg-gradient-to-br from-green-600 via-green-700 to-green-800 py-16 overflow-hidden">
+    <div className="min-h-screen bg-base-200">
+      <section className="relative bg-gradient-to-br from-primary to-secondary py-16 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex justify-center mb-8">
             <SkeletonOnGreen className="h-9 w-72 rounded-full" />
@@ -97,7 +97,7 @@ export function RouteLoadingSkeleton() {
           </div>
         </div>
       </section>
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-base-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 space-y-3">
             <Skeleton className="h-10 w-80 max-w-full mx-auto rounded-lg" />
@@ -105,7 +105,7 @@ export function RouteLoadingSkeleton() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="bg-gradient-to-br from-green-50 to-white p-8 rounded-2xl shadow-lg space-y-4">
+              <div key={i} className="card card-border bg-base-200 shadow-md p-8 space-y-4">
                 <Skeleton className="h-16 w-16 rounded-2xl" />
                 <Skeleton className="h-6 w-3/4" />
                 <Skeleton className="h-4 w-full" />
@@ -123,8 +123,8 @@ export function RouteLoadingSkeleton() {
 /** Home page while Supabase events are loading */
 export function HomePageSkeleton() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
-      <section className="relative bg-gradient-to-br from-green-600 via-green-700 to-green-800 py-20 overflow-hidden">
+    <div className="min-h-screen bg-base-200">
+      <section className="relative bg-gradient-to-br from-primary to-secondary py-20 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <div className="flex justify-center mb-6">
             <SkeletonOnGreen className="h-9 w-80 rounded-full" />
@@ -149,7 +149,7 @@ export function HomePageSkeleton() {
         </div>
       </section>
 
-      <section className="py-20 bg-white">
+      <section className="py-20 bg-base-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16 space-y-3">
             <Skeleton className="h-11 w-96 max-w-full mx-auto rounded-lg" />
@@ -157,7 +157,7 @@ export function HomePageSkeleton() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="bg-gradient-to-br from-green-50 to-white p-8 rounded-2xl shadow-lg space-y-4">
+              <div key={i} className="card card-border bg-base-200 shadow-md p-8 space-y-4">
                 <Skeleton className="h-16 w-16 rounded-2xl" />
                 <Skeleton className="h-7 w-4/5" />
                 <Skeleton className="h-4 w-full" />
@@ -168,13 +168,13 @@ export function HomePageSkeleton() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-br from-green-600 via-green-700 to-green-800 py-16 relative overflow-hidden">
+      <section className="bg-gradient-to-br from-primary to-secondary py-16 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 space-y-3 relative z-10">
             <SkeletonOnGreen className="h-12 w-80 max-w-full mx-auto rounded-lg" />
             <SkeletonOnGreen className="h-6 w-96 max-w-full mx-auto rounded-lg" />
           </div>
-          <div className="bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 p-8 mx-4">
+          <div className="bg-base-100/10 backdrop-blur-sm rounded-2xl border border-base-100/20 p-8 mx-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="space-y-4">
                 <SkeletonOnGreen className="h-10 w-3/4 rounded-lg" />
@@ -197,7 +197,7 @@ export function HomePageSkeleton() {
         </div>
       </section>
 
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-white">
+      <section className="py-20 bg-base-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16 space-y-3">
             <Skeleton className="h-10 w-80 max-w-full mx-auto rounded-lg" />
@@ -205,7 +205,7 @@ export function HomePageSkeleton() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="bg-white p-8 rounded-2xl shadow-lg space-y-4">
+              <div key={i} className="card card-border bg-base-100 shadow-md p-8 space-y-4">
                 <div className="flex gap-1">
                   {Array.from({ length: 5 }).map((__, j) => (
                     <Skeleton key={j} className="h-5 w-5 rounded" />
@@ -227,7 +227,7 @@ export function HomePageSkeleton() {
         </div>
       </section>
 
-      <section className="py-20 bg-gradient-to-br from-green-600 to-green-700">
+      <section className="py-20 bg-primary">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <SkeletonOnGreen className="h-10 w-96 max-w-full mx-auto rounded-lg" />
           <SkeletonOnGreen className="h-6 w-[28rem] max-w-full mx-auto rounded-lg" />
@@ -246,14 +246,14 @@ export function HomePageSkeleton() {
 /** Events listing page while data loads */
 export function EventsPageSkeleton() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
-      <section className="bg-gradient-to-br from-green-600 via-green-700 to-green-800 py-16 shadow-2xl relative overflow-hidden">
+    <div className="min-h-screen bg-base-200">
+      <section className="bg-gradient-to-br from-primary to-secondary py-16 shadow-2xl relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 space-y-3 relative z-10">
             <SkeletonOnGreen className="h-12 w-72 max-w-full mx-auto rounded-lg" />
             <SkeletonOnGreen className="h-6 w-96 max-w-full mx-auto rounded-lg" />
           </div>
-          <div className="bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 p-8 mx-4">
+          <div className="bg-base-100/10 backdrop-blur-sm rounded-2xl border border-base-100/20 p-8 mx-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
               <div className="space-y-4">
                 <SkeletonOnGreen className="h-10 w-4/5 rounded-lg" />
