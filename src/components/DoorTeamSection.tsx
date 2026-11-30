@@ -122,69 +122,77 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
   };
 
   return (
-    <div className="mt-10 pt-8 border-t border-gray-100">
-      <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900 mb-2">
-        <UserGroupIcon className="h-6 w-6 text-green-500" />
-        Door team (scanner access)
-      </h2>
-      <p className="text-gray-600 mb-6 text-sm">
-        Invite people to scan tickets for this event at scan.tikiti.fun. They sign in with their Tikiti
-        account (any role). Access is limited to this event only.
-      </p>
+    <div className="card card-border bg-base-100 shadow-md mt-10">
+      <div className="card-body">
+        <h2 className="card-title text-base-content">
+          <UserGroupIcon className="h-6 w-6 text-primary" />
+          Door team (scanner access)
+        </h2>
+        <p className="!grow-0 text-sm text-base-content/70">
+          Invite people to scan tickets for this event at scan.tikiti.fun. They sign in with their Tikiti
+          account (any role). Access is limited to this event only.
+        </p>
 
-      <form onSubmit={handleAdd} className="flex flex-col sm:flex-row gap-3 mb-6">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="volunteer@example.com"
-          className="flex-1 px-4 py-3 bg-gray-50 text-gray-800 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500"
-          required
-          disabled={submitting}
-        />
-        <button
-          type="submit"
-          disabled={submitting || !email.trim()}
-          className="px-6 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 disabled:opacity-50"
-        >
-          {submitting ? "Adding…" : "Add scanner"}
-        </button>
-      </form>
+        <form onSubmit={handleAdd} className="flex flex-col gap-3 sm:flex-row">
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="volunteer@example.com"
+            className="input w-full"
+            required
+            disabled={submitting}
+            aria-label="Scanner email"
+          />
+          <button
+            type="submit"
+            disabled={submitting || !email.trim()}
+            className="btn btn-primary"
+          >
+            {submitting ? "Adding…" : "Add scanner"}
+          </button>
+        </form>
 
-      {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
-      {message && <p className="text-green-700 text-sm mb-4">{message}</p>}
+        {error && (
+          <div role="alert" className="alert alert-soft alert-error">
+            <span>{error}</span>
+          </div>
+        )}
+        {message && (
+          <div role="status" className="alert alert-soft alert-success">
+            <span>{message}</span>
+          </div>
+        )}
 
-      {loading ? (
-        <p className="text-gray-500 text-sm">Loading door team…</p>
-      ) : members.length === 0 ? (
-        <p className="text-gray-500 text-sm">No scanner access granted yet.</p>
-      ) : (
-        <ul className="space-y-2">
-          {members.map((member) => (
-            <li
-              key={member.id}
-              className="flex items-center justify-between gap-4 px-4 py-3 bg-gray-50 rounded-xl border border-gray-100"
-            >
-              <div>
-                <p className="font-medium text-gray-900">{member.invited_email}</p>
-                <p className="text-xs text-gray-500">
-                  {member.user_id
-                    ? "Signed in with this email"
-                    : "Waiting for them to sign in with this email"}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleRevoke(member.id)}
-                className="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50"
-                aria-label={`Revoke ${member.invited_email}`}
-              >
-                <TrashIcon className="h-5 w-5" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+        {loading ? (
+          <p className="!grow-0 text-sm text-base-content/70">Loading door team…</p>
+        ) : members.length === 0 ? (
+          <p className="!grow-0 text-sm text-base-content/70">No scanner access granted yet.</p>
+        ) : (
+          <ul className="list">
+            {members.map((member) => (
+              <li key={member.id} className="list-row items-center">
+                <div className="list-col-grow">
+                  <p className="font-medium text-base-content">{member.invited_email}</p>
+                  <p className="text-xs text-base-content/70">
+                    {member.user_id
+                      ? "Signed in with this email"
+                      : "Waiting for them to sign in with this email"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRevoke(member.id)}
+                  className="btn btn-ghost btn-sm btn-square text-error"
+                  aria-label={`Revoke ${member.invited_email}`}
+                >
+                  <TrashIcon className="h-5 w-5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

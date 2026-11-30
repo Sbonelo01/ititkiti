@@ -96,10 +96,15 @@ export default function QRScanner({ onScan, onClose }: { onScan: (value: string)
   }, [selectedCameraId, onScan]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 relative flex flex-col items-center">
+    <div className="modal modal-open modal-middle z-50">
+      <div
+        className="modal-box relative flex flex-col items-center"
+        role="dialog"
+        aria-labelledby="qr-scanner-title"
+      >
         <button
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors z-10"
+          type="button"
+          className="btn btn-ghost btn-sm btn-square absolute top-2 right-2 z-10"
           onClick={onClose}
           aria-label="Close"
         >
@@ -107,14 +112,16 @@ export default function QRScanner({ onScan, onClose }: { onScan: (value: string)
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
-        <h3 className="text-xl font-bold mb-6 text-center text-gray-800">Scan Ticket QR Code</h3>
+        <h3 id="qr-scanner-title" className="text-xl font-bold mb-6 text-center text-base-content">
+          Scan Ticket QR Code
+        </h3>
         <div className="w-full flex flex-col items-center">
-          {/* Camera selection dropdown */}
           {cameras.length > 1 && (
             <select
-              className="mb-4 px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="select w-full mb-4"
               value={selectedCameraId || ''}
               onChange={e => setSelectedCameraId(e.target.value)}
+              aria-label="Camera"
             >
               {cameras.map(cam => (
                 <option key={cam.id} value={cam.id}>{cam.label || `Camera ${cam.id}`}</option>
@@ -122,9 +129,14 @@ export default function QRScanner({ onScan, onClose }: { onScan: (value: string)
             </select>
           )}
           <div ref={containerRef} id="qr-reader" className="w-full"></div>
-          {error && <div className="text-red-600 mt-4">{error}</div>}
+          {error && (
+            <div role="alert" className="alert alert-error alert-soft mt-4">
+              {error}
+            </div>
+          )}
         </div>
       </div>
+      <button type="button" className="modal-backdrop" aria-label="Close" onClick={onClose} />
     </div>
   );
 } 

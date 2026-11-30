@@ -67,94 +67,93 @@ export default function OrganizerSellGate({ user, onUpgraded }: OrganizerSellGat
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white pb-24 md:pb-8">
-      <section className="bg-gradient-to-br from-green-600 to-green-800 py-8 sm:py-10 px-4">
-        <div className="max-w-lg mx-auto">
+    <div className="min-h-screen bg-base-200 pb-24 md:pb-8">
+      <section className="bg-primary px-4 py-8 text-primary-content sm:py-10">
+        <div className="mx-auto max-w-lg">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-white/90 hover:text-white text-sm font-medium mb-6 touch-target"
+            className="btn btn-ghost btn-sm mb-6 touch-target text-primary-content"
           >
             <ArrowLeftIcon className="h-4 w-4" aria-hidden />
             Back to dashboard
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
+          <h1 className="text-2xl font-bold leading-tight text-primary-content sm:text-3xl">
             Ready to sell tickets?
           </h1>
-          <p className="mt-2 text-green-100 text-sm sm:text-base leading-relaxed">
+          <p className="mt-2 text-sm leading-relaxed text-primary-content/80 sm:text-base">
             You&apos;re signed in as a ticket buyer. Enable organizer tools on this account to
             list events — your purchased tickets stay right where they are.
           </p>
         </div>
       </section>
 
-      <div className="max-w-lg mx-auto px-4 sm:px-6 -mt-4 relative z-10 space-y-5">
+      <div className="relative z-10 mx-auto -mt-4 max-w-lg space-y-5 px-4 sm:px-6">
         <ul className="grid gap-3 sm:grid-cols-3">
           {[
             { icon: CalendarDaysIcon, label: "List events in minutes" },
             { icon: QrCodeIcon, label: "Paperless QR tickets" },
             { icon: TicketIcon, label: "Track sales live" },
           ].map(({ icon: Icon, label }) => (
-            <li
-              key={label}
-              className="flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 rounded-xl bg-white p-3 shadow-sm border border-gray-100 text-sm text-gray-700"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700">
-                <Icon className="h-5 w-5" aria-hidden />
-              </span>
-              {label}
+            <li key={label} className="card card-border bg-base-100 shadow-md">
+              <div className="card-body flex-row items-center gap-3 p-3 text-sm text-base-content sm:flex-col sm:text-center">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                {label}
+              </div>
             </li>
           ))}
         </ul>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/80">
+        <div className="card card-border bg-base-100 shadow-md">
+          <div className="border-b border-base-300 bg-base-200 px-5 py-4">
             <div className="flex items-center gap-2">
-              <BuildingOfficeIcon className="h-5 w-5 text-green-600" aria-hidden />
-              <h2 className="font-bold text-gray-900">Organizer details</h2>
+              <BuildingOfficeIcon className="h-5 w-5 text-primary" aria-hidden />
+              <h2 className="font-bold text-base-content">Organizer details</h2>
             </div>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="mt-1 text-sm text-base-content/70">
               One quick step — then you can publish your first event.
             </p>
           </div>
 
-          <form onSubmit={handleUpgrade} className="p-5 space-y-4">
+          <form onSubmit={handleUpgrade} className="space-y-4 p-5">
             {error && (
-              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700" role="alert">
-                {error}
+              <div className="alert alert-soft alert-error" role="alert">
+                <span>{error}</span>
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <label htmlFor="sell-company" className="block text-sm font-semibold text-gray-800">
-                Company or event name <span className="text-red-500">*</span>
+            <fieldset className="fieldset">
+              <label htmlFor="sell-company" className="label">
+                Company or event name <span className="text-error">*</span>
               </label>
               <input
                 id="sell-company"
                 type="text"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                className="w-full px-4 py-3 text-base rounded-xl border border-gray-200 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="input w-full"
                 placeholder="e.g. Tikiti Events Co."
                 required
               />
-            </div>
+            </fieldset>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="sell-name" className="block text-sm font-semibold text-gray-800">
-                  Your first name <span className="text-red-500">*</span>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <fieldset className="fieldset">
+                <label htmlFor="sell-name" className="label">
+                  Your first name <span className="text-error">*</span>
                 </label>
                 <input
                   id="sell-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-3 text-base rounded-xl border border-gray-200 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="input w-full"
                   required
                 />
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="sell-surname" className="block text-sm font-semibold text-gray-800">
+              </fieldset>
+              <fieldset className="fieldset">
+                <label htmlFor="sell-surname" className="label">
                   Surname
                 </label>
                 <input
@@ -162,28 +161,28 @@ export default function OrganizerSellGate({ user, onUpgraded }: OrganizerSellGat
                   type="text"
                   value={surname}
                   onChange={(e) => setSurname(e.target.value)}
-                  className="w-full px-4 py-3 text-base rounded-xl border border-gray-200 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="input w-full"
                 />
-              </div>
+              </fieldset>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="sell-phone" className="block text-sm font-semibold text-gray-800">
-                Cellphone <span className="text-red-500">*</span>
+            <fieldset className="fieldset">
+              <label htmlFor="sell-phone" className="label">
+                Cellphone <span className="text-error">*</span>
               </label>
               <input
                 id="sell-phone"
                 type="tel"
                 value={cellphone}
                 onChange={(e) => setCellphone(e.target.value)}
-                className="w-full px-4 py-3 text-base rounded-xl border border-gray-200 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="input w-full"
                 placeholder="082 123 4567"
                 required
               />
-            </div>
+            </fieldset>
 
-            <p className="text-xs text-gray-500 leading-relaxed">
-              Signed in as <span className="font-medium text-gray-700">{user.email}</span>.
+            <p className="text-xs leading-relaxed text-base-content/70">
+              Signed in as <span className="font-medium text-base-content">{user.email}</span>.
               You&apos;ll keep buying tickets and selling from the same account.
             </p>
 
@@ -205,9 +204,9 @@ export default function OrganizerSellGate({ user, onUpgraded }: OrganizerSellGat
           </form>
         </div>
 
-        <p className="text-center text-sm text-gray-500 pb-4">
+        <p className="pb-4 text-center text-sm text-base-content/70">
           Not ready yet?{" "}
-          <Link href="/events" className="font-semibold text-green-700 hover:underline">
+          <Link href="/events" className="link link-hover font-semibold text-secondary">
             Browse events to buy tickets
           </Link>
         </p>

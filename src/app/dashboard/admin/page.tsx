@@ -7,11 +7,30 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import QRScanner from "@/components/QRScanner";
 
+type ScanTone = "success" | "warning" | "error" | "info";
+
+function scanAlertClass(tone: ScanTone): string {
+  switch (tone) {
+    case "success":
+      return "alert alert-soft alert-success mb-4";
+    case "warning":
+      return "alert alert-soft alert-warning mb-4";
+    case "info":
+      return "alert alert-soft alert-info mb-4";
+    case "error":
+      return "alert alert-soft alert-error mb-4";
+    default: {
+      const unexpected: never = tone;
+      return unexpected;
+    }
+  }
+}
+
 export default function AdminDashboard() {
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const router = useRouter();
   const [showScanner, setShowScanner] = useState(false);
-  const [scanResult, setScanResult] = useState<{ message: string; tone: "success" | "warning" | "error" | "info" } | null>(null);
+  const [scanResult, setScanResult] = useState<{ message: string; tone: ScanTone } | null>(null);
   const [validating, setValidating] = useState(false);
 
   useEffect(() => {
@@ -87,10 +106,12 @@ export default function AdminDashboard() {
   if (authorized === false) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">Unauthorized</h2>
-          <p className="text-gray-600 mb-4">You do not have permission to view this page.</p>
-          <p className="text-gray-500 text-sm">Redirecting to dashboard...</p>
+        <div className="card card-border bg-base-100 shadow-md">
+          <div className="card-body text-center [&_p]:grow-0">
+            <h2 className="text-2xl font-bold text-base-content mb-4">Unauthorized</h2>
+            <p className="text-base-content/70 mb-4">You do not have permission to view this page.</p>
+            <p className="text-base-content/70 text-sm">Redirecting to dashboard...</p>
+          </div>
         </div>
       </div>
     );
@@ -101,19 +122,19 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
+    <div className="min-h-screen bg-base-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {showUserAdmin && (
           <div className="mb-6 flex flex-wrap gap-3">
             <Link
               href="/dashboard/admin/sales"
-              className="inline-block bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors"
+              className="btn btn-primary"
             >
               Events &amp; sales
             </Link>
             <Link
               href="/dashboard/admin/users"
-              className="inline-block bg-gray-800 text-white px-6 py-3 rounded-xl font-semibold hover:bg-gray-900 transition-colors"
+              className="btn btn-neutral"
             >
               Users &amp; staff
             </Link>
@@ -122,16 +143,16 @@ export default function AdminDashboard() {
         {userRole === "staff" ? (
           // Staff view - only scanner
           <div className="text-center">
-            <h1 className="text-4xl font-bold mb-8">Staff Ticket Scanner</h1>
+            <h1 className="text-4xl font-bold mb-8 text-base-content">Staff Ticket Scanner</h1>
             <div className="mb-8 flex flex-col items-center gap-3">
               <Link
                 href="/scan"
-                className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold text-lg hover:bg-green-700 transition-colors"
+                className="btn btn-primary"
               >
                 Open door scanner
               </Link>
               <button
-                className="bg-white text-green-700 px-6 py-3 rounded-xl font-semibold border border-green-200 hover:bg-green-50 transition-colors"
+                className="btn btn-outline btn-primary"
                 onClick={() => { setShowScanner(true); setScanResult(null); }}
               >
                 Open Ticket Scanner
@@ -144,19 +165,14 @@ export default function AdminDashboard() {
               />
             )}
             {validating && (
-              <div className="mb-4 text-blue-600 font-semibold" role="status" aria-live="polite">
+              <div className="mb-4 flex items-center justify-center gap-2 text-info font-semibold" role="status" aria-live="polite">
+                <span className="loading loading-spinner loading-sm" aria-hidden />
                 Validating ticket...
               </div>
             )}
             {scanResult && (
               <div
-                className={`mb-4 text-lg font-bold text-center ${
-                  scanResult.tone === "success"
-                    ? "text-green-700"
-                    : scanResult.tone === "warning"
-                      ? "text-amber-600"
-                      : "text-red-600"
-                }`}
+                className={scanAlertClass(scanResult.tone)}
                 role="status"
                 aria-live="polite"
               >
@@ -166,22 +182,22 @@ export default function AdminDashboard() {
           </div>
         ) : (
           <>
-            <h1 className="text-4xl font-bold mb-4">Admin</h1>
+            <h1 className="text-4xl font-bold mb-4 text-base-content">Admin</h1>
             <div className="flex flex-wrap gap-3 mb-8">
               <Link
                 href="/dashboard/admin/invoices"
-                className="bg-gray-800 text-white px-6 py-3 rounded-xl font-semibold hover:bg-gray-900 transition-colors"
+                className="btn btn-neutral"
               >
                 Organizer invoices
               </Link>
               <Link
                 href="/scan"
-                className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold text-lg hover:bg-green-700 transition-colors"
+                className="btn btn-primary"
               >
                 Door scanner
               </Link>
               <button
-                className="bg-white text-green-700 px-6 py-3 rounded-xl font-semibold border border-green-200 hover:bg-green-50 transition-colors"
+                className="btn btn-outline btn-primary"
                 onClick={() => { setShowScanner(true); setScanResult(null); }}
               >
                 Open Ticket Scanner
@@ -194,19 +210,14 @@ export default function AdminDashboard() {
               />
             )}
             {validating && (
-              <div className="mb-4 text-blue-600 font-semibold" role="status" aria-live="polite">
+              <div className="mb-4 flex items-center gap-2 text-info font-semibold" role="status" aria-live="polite">
+                <span className="loading loading-spinner loading-sm" aria-hidden />
                 Validating ticket...
               </div>
             )}
             {scanResult && (
               <div
-                className={`mb-4 text-lg font-bold text-center ${
-                  scanResult.tone === "success"
-                    ? "text-green-700"
-                    : scanResult.tone === "warning"
-                      ? "text-amber-600"
-                      : "text-red-600"
-                }`}
+                className={scanAlertClass(scanResult.tone)}
                 role="status"
                 aria-live="polite"
               >
@@ -218,4 +229,4 @@ export default function AdminDashboard() {
       </div>
     </div>
   );
-} 
+}

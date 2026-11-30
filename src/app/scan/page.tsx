@@ -23,7 +23,7 @@ type AccessState = "loading" | "anonymous" | "denied" | "ready";
 function FullScreenStatus({ label }: { label: string }) {
   return (
     <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-black text-white">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-green-500" />
+      <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
       <p className="mt-4 text-gray-300">{label}</p>
     </div>
   );
@@ -100,7 +100,7 @@ export default function ScanPage() {
             onClick={() => {
               void signOut();
             }}
-            className="mt-6 font-semibold text-green-500"
+            className="btn btn-ghost text-primary mt-6"
           >
             Sign out
           </button>

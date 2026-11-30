@@ -150,29 +150,30 @@ export default function EventInvoiceActions({
   const previewTarget = ui.draft ?? ui.latestActive;
 
   return (
-    <div className="rounded-2xl border border-[#22C55E]/20 bg-[#F0FDF4] p-4 space-y-3">
+    <div className="card card-border bg-base-100 shadow-md">
+      <div className="card-body space-y-3 [&_p]:grow-0">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#166534]">{copy.cardTitle}</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-primary">{copy.cardTitle}</p>
         <InvoiceStatusPill pill={pill} />
       </div>
-      <p className="text-xs text-gray-600 leading-relaxed">{copy.cardHelper}</p>
+      <p className="text-xs text-base-content/70 leading-relaxed">{copy.cardHelper}</p>
 
       <InvoiceMoneySummaryBlock summary={summary} />
       <OrganizerPayoutFields profile={profile} />
 
       {kindReason(ui.kind) !== copy.cardHelper && (
-        <p className="text-xs text-gray-600 leading-relaxed">{kindReason(ui.kind)}</p>
+        <p className="text-xs text-base-content/70 leading-relaxed">{kindReason(ui.kind)}</p>
       )}
-      <p className="text-xs text-gray-500 leading-relaxed">{ORGANIZER_COPY.feesExplainer}</p>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-base-content/70 leading-relaxed">{ORGANIZER_COPY.feesExplainer}</p>
+      <p className="text-xs text-base-content/70">
         {copy.batchHelper}{" "}
-        <Link href={copy.timingFaqHref} className="font-semibold text-[#15803D] hover:underline">
+        <Link href={copy.timingFaqHref} className="font-semibold text-primary hover:underline">
           {copy.timingHelper}
         </Link>
       </p>
 
       {error && !workspaceOpen && (
-        <p className="text-xs text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2" role="alert">
+        <p className="alert alert-soft alert-error" role="alert">
           {error}
         </p>
       )}
@@ -182,15 +183,16 @@ export default function EventInvoiceActions({
           type="button"
           disabled={generateDisabled}
           onClick={handleGenerate}
-          className="w-full rounded-xl border border-[#16A34A] bg-white py-2.5 text-sm font-semibold text-[#166534] hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn btn-outline btn-primary btn-block"
         >
+          {generating && <span className="loading loading-spinner loading-xs" aria-hidden />}
           {generating ? copy.generatingCta : copy.generateCta}
         </button>
         {previewTarget && previewTarget.status !== "draft" ? (
           <button
             type="button"
             onClick={() => openExisting(previewTarget.id)}
-            className="w-full rounded-xl bg-[#16A34A] py-2.5 text-sm font-semibold text-white hover:bg-[#15803D]"
+            className="btn btn-primary btn-block"
           >
             {copy.viewCta}
           </button>
@@ -199,7 +201,7 @@ export default function EventInvoiceActions({
             type="button"
             disabled={!ui.draft}
             onClick={() => ui.draft && openExisting(ui.draft.id)}
-            className="w-full rounded-xl bg-[#16A34A] py-2.5 text-sm font-semibold text-white hover:bg-[#15803D] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn btn-primary btn-block"
           >
             {copy.submitCta}
           </button>
@@ -211,12 +213,12 @@ export default function EventInvoiceActions({
       {mounted &&
         workspaceOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[80] flex flex-col bg-black/50 lg:items-center lg:justify-center lg:p-6">
+          <div className="modal modal-open z-[80]">
             <div
               role="dialog"
               aria-modal="true"
               aria-label={copy.cardTitle}
-              className="flex min-h-0 flex-1 flex-col bg-white shadow-2xl lg:max-h-[90vh] lg:w-full lg:max-w-6xl lg:rounded-2xl overflow-hidden"
+              className="modal-box flex h-full max-h-none w-full max-w-none flex-col overflow-hidden rounded-none p-0 lg:h-[90vh] lg:max-h-[90vh] lg:max-w-6xl lg:rounded-box"
             >
               <p className="sr-only">
                 {eventDateLabel}
@@ -239,6 +241,7 @@ export default function EventInvoiceActions({
           document.body
         )}
       <CopyToast message={message} />
+      </div>
     </div>
   );
 }

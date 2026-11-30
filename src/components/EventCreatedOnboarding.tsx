@@ -83,20 +83,22 @@ export default function EventCreatedOnboarding({
   }, [eventId, welcomeEmail]);
 
   return (
-    <div className="min-h-screen bg-[#F0FDF4] flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md text-center space-y-4">
-        <TikitiWordmark />
-        <h1 className="text-2xl font-bold text-gray-900">{ORGANIZER_COPY.onboarding.headline}</h1>
-        <p className="text-gray-600">{eventTitle}</p>
-        {!modalOpen && (
-          <button
-            type="button"
-            onClick={onGoToDashboard}
-            className="w-full rounded-xl bg-[#16A34A] text-white py-3 font-semibold hover:bg-[#15803D]"
-          >
-            {ORGANIZER_COPY.onboarding.gotItCta}
-          </button>
-        )}
+    <div className="flex min-h-screen items-center justify-center bg-base-200 px-4 py-10">
+      <div className="card card-border bg-base-100 shadow-md w-full max-w-md">
+        <div className="card-body items-center text-center">
+          <TikitiWordmark />
+          <h1 className="text-2xl font-bold text-base-content">{ORGANIZER_COPY.onboarding.headline}</h1>
+          <p className="!grow-0 text-base-content/70">{eventTitle}</p>
+          {!modalOpen && (
+            <button
+              type="button"
+              onClick={onGoToDashboard}
+              className="btn btn-primary btn-block"
+            >
+              {ORGANIZER_COPY.onboarding.gotItCta}
+            </button>
+          )}
+        </div>
       </div>
       <EventOnboardingModal
         eventId={eventId}
