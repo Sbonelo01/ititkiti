@@ -72,75 +72,75 @@ export default function EventOnboardingChecklist({
   };
 
   return (
-    <div className="rounded-2xl border border-[#22C55E]/20 bg-[#F0FDF4] p-4">
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#166534]">{copy.checklistTitle}</p>
-        <button
-          type="button"
-          onClick={() => setState(patchEventChecklist(eventId, { dismissed: true }))}
-          className="rounded-lg p-1 text-gray-400 hover:text-gray-600"
-          aria-label={copy.checklistDismiss}
-        >
-          <XMarkIcon className="h-4 w-4" />
-        </button>
-      </div>
-      <div className="h-1.5 rounded-full bg-white overflow-hidden mb-3">
-        <div className="h-full rounded-full bg-[#22C55E] transition-all" style={{ width: `${progress}%` }} />
-      </div>
-      <ul className="space-y-2">
-        {items.map((item) => {
-          const locked = "locked" in item && item.locked;
-          return (
-            <li key={item.id}>
-              {item.id === "settle" ? (
-                <div
-                  className={`flex items-start gap-2 text-sm ${
-                    locked ? "text-gray-400" : item.done ? "text-[#166534]" : "text-gray-700"
-                  }`}
-                >
-                  {locked ? (
-                    <LockClosedIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                  ) : item.done ? (
-                    <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" aria-hidden />
-                  ) : (
-                    <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full border border-[#22C55E]/40" />
-                  )}
-                  <span>
-                    <span className={`block ${item.done ? "line-through" : ""}`}>{item.label}</span>
-                    <span className="block text-xs font-normal text-gray-500 mt-0.5">{item.helper}</span>
-                    {locked && <span className="block text-xs">({copy.checklistLocked})</span>}
-                  </span>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => toggle(item.id)}
-                  className="flex w-full items-start gap-2 text-sm text-left text-gray-700"
-                >
-                  {item.done ? (
-                    <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" aria-hidden />
-                  ) : (
-                    <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full border border-[#22C55E]/50" />
-                  )}
-                  <span>
-                    <span className={`block ${item.done ? "line-through text-[#166534]" : ""}`}>
-                      {item.label}
+    <div className="card card-border bg-base-100 shadow-md">
+      <div className="card-body gap-3 p-4">
+        <div className="flex items-center justify-between">
+          <p className="!grow-0 text-xs font-bold uppercase tracking-wide text-secondary">{copy.checklistTitle}</p>
+          <button
+            type="button"
+            onClick={() => setState(patchEventChecklist(eventId, { dismissed: true }))}
+            className="btn btn-sm btn-circle btn-ghost"
+            aria-label={copy.checklistDismiss}
+          >
+            <XMarkIcon className="h-4 w-4" />
+          </button>
+        </div>
+        <progress className="progress progress-primary w-full" value={progress} max={100} />
+        <ul className="list">
+          {items.map((item) => {
+            const locked = "locked" in item && item.locked;
+            return (
+              <li key={item.id}>
+                {item.id === "settle" ? (
+                  <div
+                    className={`flex items-start gap-2 text-sm ${
+                      locked ? "text-base-content/40" : item.done ? "text-secondary" : "text-base-content"
+                    }`}
+                  >
+                    {locked ? (
+                      <LockClosedIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                    ) : item.done ? (
+                      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                    ) : (
+                      <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full border border-primary/40" />
+                    )}
+                    <span>
+                      <span className={`block ${item.done ? "line-through" : ""}`}>{item.label}</span>
+                      <span className="mt-0.5 block text-xs font-normal text-base-content/70">{item.helper}</span>
+                      {locked && <span className="block text-xs">({copy.checklistLocked})</span>}
                     </span>
-                    {!item.done && (
-                      <span className="block text-xs font-normal text-gray-500 mt-0.5">{item.helper}</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => toggle(item.id)}
+                    className="btn btn-ghost h-auto min-h-0 w-full justify-start gap-2 py-1 text-left text-sm font-normal text-base-content"
+                  >
+                    {item.done ? (
+                      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                    ) : (
+                      <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full border border-primary/50" />
                     )}
-                    {item.id === "scanner" && !item.done && "extraHelper" in item && (
-                      <span className="block text-xs font-normal text-gray-500 mt-0.5">
-                        {item.extraHelper}
+                    <span>
+                      <span className={`block ${item.done ? "line-through text-secondary" : ""}`}>
+                        {item.label}
                       </span>
-                    )}
-                  </span>
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                      {!item.done && (
+                        <span className="mt-0.5 block text-xs font-normal text-base-content/70">{item.helper}</span>
+                      )}
+                      {item.id === "scanner" && !item.done && "extraHelper" in item && (
+                        <span className="mt-0.5 block text-xs font-normal text-base-content/70">
+                          {item.extraHelper}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }

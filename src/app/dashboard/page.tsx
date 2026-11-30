@@ -110,10 +110,10 @@ function DashboardContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-base-200">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-200 border-t-green-500 mx-auto mb-4"></div>
-          <p className="text-lg text-gray-600 font-medium">Loading dashboard...</p>
+          <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
+          <p className="mt-4 text-lg font-medium text-base-content/70">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -140,10 +140,10 @@ function DashboardContent() {
 
   return (
     <>
-      <div className="bg-gray-900 px-4 py-3 text-sm text-white">
+      <div className="bg-neutral px-4 py-3 text-sm text-neutral-content">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p>This is your own account. Platform listings and sales are on the main dashboard.</p>
-          <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-green-200 underline">
+          <Link href="/dashboard" className="link link-hover inline-flex min-h-11 items-center font-semibold text-accent">
             Platform dashboard
           </Link>
         </div>
@@ -157,8 +157,8 @@ export default function Dashboard() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center">
-          <p className="text-lg text-gray-600 font-medium">Loading dashboard...</p>
+        <div className="flex min-h-screen items-center justify-center bg-base-200">
+          <p className="text-lg font-medium text-base-content/70">Loading dashboard...</p>
         </div>
       }
     >
@@ -457,16 +457,15 @@ function OrganizerDashboard({
   }).length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
-      {/* Hero Header */}
-      <div className="bg-gradient-to-r from-green-600 to-green-700 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex justify-between items-center mb-6 flex-wrap gap-4">
+    <div className="min-h-screen bg-base-200">
+      <div className="bg-primary text-primary-content">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-bold mb-2">Your Events</h1>
-              <p className="text-green-100">Manage and organize your events</p>
+              <h1 className="mb-2 text-4xl font-bold">Your Events</h1>
+              <p className="text-primary-content/80">Manage and organize your events</p>
               {readyToInvoiceCount > 0 && (
-                <p className="mt-3 inline-flex items-center rounded-full bg-[#22C55E] px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
+                <p className="badge badge-accent mt-3 font-bold uppercase tracking-wide">
                   {ORGANIZER_COPY.invoice.readyChip}
                   {readyToInvoiceCount > 1 ? ` · ${readyToInvoiceCount}` : ""}
                 </p>
@@ -475,14 +474,14 @@ function OrganizerDashboard({
             <div className="flex flex-wrap gap-3">
             <Link
               href="/dashboard/create-event"
-              className="bg-white text-green-600 px-6 py-3 rounded-xl font-semibold hover:bg-green-50 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center gap-2"
+              className="btn bg-base-100 text-primary"
             >
               <PlusIcon className="h-5 w-5" />
               Create New Event
             </Link>
             <Link
               href="/dashboard/invoices"
-              className="bg-green-800/40 text-white border border-white/30 px-5 py-3 rounded-xl font-semibold hover:bg-green-800/60 transition-colors flex items-center gap-2"
+              className="btn btn-outline border-primary-content/40 text-primary-content"
             >
               <DocumentTextIcon className="h-5 w-5" aria-hidden />
               Invoices
@@ -496,90 +495,72 @@ function OrganizerDashboard({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Sales Summary Cards */}
         {!loading && !loadingSales && events.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-white rounded-2xl shadow-xl p-6 border-l-4 border-green-500">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Total Tickets Sold</p>
-                  <p className="text-3xl font-bold text-gray-800 mt-2">{salesSummary.totalTicketsSold}</p>
-                </div>
-                <div className="bg-green-100 p-3 rounded-xl">
-                  <TicketIcon className="h-8 w-8 text-green-600" />
-                </div>
+          <div className="stats stats-vertical mb-8 w-full bg-base-100 shadow-md sm:stats-horizontal">
+            <div className="stat">
+              <div className="stat-figure text-primary">
+                <TicketIcon className="h-8 w-8" />
               </div>
+              <div className="stat-title">Total Tickets Sold</div>
+              <div className="stat-value">{salesSummary.totalTicketsSold}</div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-xl p-6 border-l-4 border-blue-500">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-                  <p className="text-3xl font-bold text-gray-800 mt-2">
-                    {formatPrice(salesSummary.totalRevenue)}
-                  </p>
-                </div>
-                <div className="bg-blue-100 p-3 rounded-xl">
-                  <CurrencyDollarIcon className="h-8 w-8 text-blue-600" />
-                </div>
+            <div className="stat">
+              <div className="stat-figure text-info">
+                <CurrencyDollarIcon className="h-8 w-8" />
               </div>
+              <div className="stat-title">Total Revenue</div>
+              <div className="stat-value">{formatPrice(salesSummary.totalRevenue)}</div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-xl p-6 border-l-4 border-purple-500">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Service Fees</p>
-                  <p className="text-3xl font-bold text-gray-800 mt-2">
-                    {formatPrice(salesSummary.totalServiceFees)}
-                  </p>
-                </div>
-                <div className="bg-purple-100 p-3 rounded-xl">
-                  <BanknotesIcon className="h-8 w-8 text-purple-600" />
-                </div>
+            <div className="stat">
+              <div className="stat-figure text-secondary">
+                <BanknotesIcon className="h-8 w-8" />
               </div>
+              <div className="stat-title">Service Fees</div>
+              <div className="stat-value">{formatPrice(salesSummary.totalServiceFees)}</div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-xl p-6 border-l-4 border-orange-500">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Total Profit</p>
-                  <p className="text-3xl font-bold text-gray-800 mt-2">
-                    {formatPrice(salesSummary.totalProfit)}
-                  </p>
-                </div>
-                <div className="bg-orange-100 p-3 rounded-xl">
-                  <ChartBarIcon className="h-8 w-8 text-orange-600" />
-                </div>
+            <div className="stat">
+              <div className="stat-figure text-warning">
+                <ChartBarIcon className="h-8 w-8" />
               </div>
+              <div className="stat-title">Total Profit</div>
+              <div className="stat-value">{formatPrice(salesSummary.totalProfit)}</div>
             </div>
           </div>
         )}
 
         {!loading && events.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-5 mb-8">
-            <p className="text-sm text-gray-700">{ORGANIZER_COPY.empty.scannerNotConnected}</p>
-            <ScannerAppLink className="mt-3 justify-start" />
+          <div className="card card-border bg-base-100 shadow-md mb-8">
+            <div className="card-body">
+              <p className="!grow-0 text-sm text-base-content/70">{ORGANIZER_COPY.empty.scannerNotConnected}</p>
+              <ScannerAppLink className="mt-3 justify-start" />
+            </div>
           </div>
         )}
 
         {loading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-green-200 border-t-green-500 mx-auto mb-4"></div>
-            <p className="text-lg text-gray-600 font-medium">Loading events...</p>
+          <div className="py-12 text-center">
+            <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
+            <p className="mt-4 text-lg font-medium text-base-content/70">Loading events...</p>
           </div>
         ) : events.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto">
-              <div className="text-green-500 text-6xl mb-4">🎉</div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-4">No events yet</h2>
-              <p className="text-gray-600 mb-6">
-                {ORGANIZER_COPY.empty.noEvents}
-              </p>
-              <Link
-                href="/dashboard/create-event"
-                className="bg-green-500 text-white px-6 py-3 rounded-xl hover:bg-green-600 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl inline-flex items-center gap-2"
-              >
-                <PlusIcon className="h-5 w-5" />
-                Create Your First Event
-              </Link>
+          <div className="py-12 text-center">
+            <div className="card card-border bg-base-100 shadow-md mx-auto max-w-md">
+              <div className="card-body items-center text-center">
+                <div className="text-6xl text-primary">🎉</div>
+                <h2 className="text-2xl font-bold text-base-content">No events yet</h2>
+                <p className="!grow-0 text-base-content/70">
+                  {ORGANIZER_COPY.empty.noEvents}
+                </p>
+                <Link
+                  href="/dashboard/create-event"
+                  className="btn btn-primary"
+                >
+                  <PlusIcon className="h-5 w-5" />
+                  Create Your First Event
+                </Link>
+              </div>
             </div>
           </div>
         ) : (
@@ -587,24 +568,24 @@ function OrganizerDashboard({
             {events.map((event) => (
               <div
                 key={event.id}
-                className="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300"
+                className="card card-border bg-base-100 shadow-md overflow-hidden"
               >
                 {event.poster_url && (
-                  <div className="w-full h-48 relative">
+                  <figure className="relative h-48 w-full">
                     <Image
                       src={event.poster_url}
                       alt={event.title + " poster"}
                       fill
                       className="object-cover"
                     />
-                  </div>
+                  </figure>
                 )}
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-4 gap-2">
-                    <h3 className="text-xl font-bold text-gray-800 line-clamp-2">
+                <div className="card-body">
+                  <div className="mb-4 flex items-start justify-between gap-2">
+                    <h3 className="card-title line-clamp-2 text-base-content">
                       {event.title}
                     </h3>
-                    <div className="flex gap-2 shrink-0">
+                    <div className="flex shrink-0 gap-2">
                       {(() => {
                         const ui = getEventInvoiceUi({
                           eventDate: event.date,
@@ -621,7 +602,7 @@ function OrganizerDashboard({
                       })()}
                       <button
                         onClick={() => handleEditEvent(event.id)}
-                        className="bg-blue-500 text-white p-2 rounded-xl hover:bg-blue-600 transition-all duration-200 shadow-md hover:shadow-lg"
+                        className="btn btn-outline btn-sm btn-square"
                         title="Edit Event"
                       >
                         <PencilIcon className="h-4 w-4" />
@@ -629,7 +610,7 @@ function OrganizerDashboard({
                       <button
                         onClick={() => handleDeleteEvent(event.id, event.poster_url)}
                         disabled={deletingEventId === event.id}
-                        className="bg-red-500 text-white p-2 rounded-xl hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-md hover:shadow-lg"
+                        className="btn btn-error btn-sm btn-square"
                         title="Delete Event"
                       >
                         <TrashIcon className="h-4 w-4" />
@@ -637,55 +618,55 @@ function OrganizerDashboard({
                     </div>
                   </div>
 
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-3">
+                  <p className="mb-4 !grow-0 line-clamp-3 text-sm text-base-content/70">
                     {event.description}
                   </p>
 
-                  <div className="space-y-3 mb-4">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <CalendarIcon className="h-4 w-4 mr-2 text-green-500" />
+                  <div className="mb-4 space-y-3">
+                    <div className="flex items-center text-sm text-base-content/70">
+                      <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
                       {formatDate(event.date)}
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <MapPinIcon className="h-4 w-4 mr-2 text-blue-500" />
+                    <div className="flex items-center text-sm text-base-content/70">
+                      <MapPinIcon className="mr-2 h-4 w-4 text-info" />
                       {event.location}
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <TicketIcon className="h-4 w-4 mr-2 text-purple-500" />
+                    <div className="flex items-center text-sm text-base-content/70">
+                      <TicketIcon className="mr-2 h-4 w-4 text-secondary" />
                       {event.total_tickets} tickets available
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-100 space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-2xl font-bold text-green-600">
+                  <div className="space-y-3 border-t border-base-300 pt-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-2xl font-bold text-primary">
                         {formatPrice(event.price)}
                       </span>
                       {deletingEventId === event.id ? (
-                        <span className="text-sm text-gray-500">Deleting...</span>
+                        <span className="text-sm text-base-content/70">Deleting...</span>
                       ) : eventSalesData[event.id] ? (
                         eventSalesData[event.id].ticketsSold === 0 ? (
-                          <p className="text-xs text-gray-500 max-w-[14rem] text-right">
+                          <p className="max-w-[14rem] text-right text-xs text-base-content/70">
                             {ORGANIZER_COPY.empty.noTicketSales}
                           </p>
                         ) : (
                           <div className="text-right">
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-base-content/70">
                               {eventSalesData[event.id].ticketsSold} sold
                             </p>
-                            <p className="text-sm font-semibold text-green-600">
+                            <p className="text-sm font-semibold text-primary">
                               Profit: {formatPrice(eventSalesData[event.id].profit)}
                             </p>
                           </div>
                         )
                       ) : eventTicketCounts[event.id] !== undefined ? (
                         eventTicketCounts[event.id] === 0 ? (
-                          <p className="text-xs text-gray-500 max-w-[14rem] text-right">
+                          <p className="max-w-[14rem] text-right text-xs text-base-content/70">
                             {ORGANIZER_COPY.empty.noTicketSales}
                           </p>
                         ) : (
                           <div className="text-right">
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-base-content/70">
                               {eventTicketCounts[event.id]} sold
                             </p>
                           </div>
@@ -847,18 +828,17 @@ function AttendeeDashboard({ user }: { user: User }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
-      {/* Hero Header */}
-      <div className="bg-gradient-to-r from-green-600 to-green-700 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex justify-between items-center mb-6">
+    <div className="min-h-screen bg-base-200">
+      <div className="bg-primary text-primary-content">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mb-6 flex items-center justify-between">
             <div>
-              <h1 className="text-4xl font-bold mb-2">My Tickets</h1>
-              <p className="text-green-100">Welcome back, {user.email}</p>
+              <h1 className="mb-2 text-4xl font-bold">My Tickets</h1>
+              <p className="text-primary-content/80">Welcome back, {user.email}</p>
             </div>
             <Link
               href="/events"
-              className="bg-white text-green-600 px-6 py-3 rounded-xl font-semibold hover:bg-green-50 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center gap-2"
+              className="btn bg-base-100 text-primary"
             >
               <TicketIcon className="h-5 w-5" />
               Browse Events
@@ -867,43 +847,43 @@ function AttendeeDashboard({ user }: { user: User }) {
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {loading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-green-200 border-t-green-500 mx-auto mb-4"></div>
-            <p className="text-lg text-gray-600 font-medium">Loading tickets...</p>
+          <div className="py-12 text-center">
+            <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
+            <p className="mt-4 text-lg font-medium text-base-content/70">Loading tickets...</p>
           </div>
         ) : tickets.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto">
-              <div className="text-green-500 text-6xl mb-4">🎫</div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-4">No Tickets Yet</h2>
-              <p className="text-gray-600 mb-6">
-                You haven&apos;t purchased any tickets yet. Browse available events to get started!
-              </p>
-              <Link
-                href="/events"
-                className="bg-green-500 text-white px-6 py-3 rounded-xl hover:bg-green-600 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl inline-flex items-center gap-2"
-              >
-                <TicketIcon className="h-5 w-5" />
-                Browse Available Events
-              </Link>
+          <div className="py-12 text-center">
+            <div className="card card-border bg-base-100 shadow-md mx-auto max-w-md">
+              <div className="card-body items-center text-center">
+                <div className="text-6xl text-primary">🎫</div>
+                <h2 className="text-2xl font-bold text-base-content">No Tickets Yet</h2>
+                <p className="!grow-0 text-base-content/70">
+                  You haven&apos;t purchased any tickets yet. Browse available events to get started!
+                </p>
+                <Link
+                  href="/events"
+                  className="btn btn-primary"
+                >
+                  <TicketIcon className="h-5 w-5" />
+                  Browse Available Events
+                </Link>
+              </div>
             </div>
           </div>
         ) : showEventTickets ? (
-          // Show individual tickets for selected event
           <div>
-            <div className="flex items-center mb-6">
+            <div className="mb-6 flex items-center">
               <button
                 onClick={handleBackToEvents}
-                className="text-green-600 hover:text-green-700 font-medium transition-colors duration-200 mr-4 flex items-center gap-2"
+                className="btn btn-ghost mr-4 text-primary"
               >
                 <ArrowLeftIcon className="h-4 w-4" />
                 Back to Events
               </button>
-              
-              <h3 className="text-xl font-bold text-gray-800">
+
+              <h3 className="text-xl font-bold text-base-content">
                 {selectedEventTickets[0]?.events?.title} - Tickets
               </h3>
             </div>
@@ -911,38 +891,36 @@ function AttendeeDashboard({ user }: { user: User }) {
               {selectedEventTickets.map((ticket) => (
                 <div
                   key={ticket.id}
-                  className="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+                  className="card card-border bg-base-100 shadow-md overflow-hidden"
                 >
                   {ticket.events?.poster_url && (
-                    <div className="w-full h-48 relative">
+                    <figure className="relative h-48 w-full">
                       <Image
                         src={ticket.events.poster_url}
                         alt={ticket.events.title + " poster"}
                         fill
                         className="object-cover"
                       />
-                    </div>
+                    </figure>
                   )}
-                  <div className="p-6">
-                    <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-xl font-bold text-gray-800">
+                  <div className="card-body">
+                    <div className="mb-4 flex items-start justify-between">
+                      <h3 className="card-title text-base-content">
                         Ticket #{ticket.id.slice(-6)}
                       </h3>
-                      <div className="flex flex-col gap-2 items-end">
+                      <div className="flex flex-col items-end gap-2">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-medium ${
+                          className={`badge badge-soft ${
                             ticket.payment_status === "paid"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-red-100 text-red-800"
+                              ? "badge-success"
+                              : "badge-error"
                           }`}
                         >
                           {ticket.payment_status === "paid" ? "Paid" : "Unpaid"}
                         </span>
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            ticket.used
-                              ? "bg-gray-100 text-gray-800"
-                              : "bg-blue-100 text-blue-800"
+                          className={`badge badge-soft ${
+                            ticket.used ? "badge-neutral" : "badge-info"
                           }`}
                         >
                           {ticket.used ? "Used" : "Active"}
@@ -951,36 +929,36 @@ function AttendeeDashboard({ user }: { user: User }) {
                     </div>
 
                     {ticket.events && (
-                      <div className="space-y-3 mb-4">
-                        <div className="flex items-center text-sm text-gray-600">
-                          <CalendarIcon className="h-4 w-4 mr-2 text-green-500" />
+                      <div className="mb-4 space-y-3">
+                        <div className="flex items-center text-sm text-base-content/70">
+                          <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
                           {formatDate(ticket.events.date)}
                         </div>
-                        <div className="flex items-center text-sm text-gray-600">
-                          <MapPinIcon className="h-4 w-4 mr-2 text-blue-500" />
+                        <div className="flex items-center text-sm text-base-content/70">
+                          <MapPinIcon className="mr-2 h-4 w-4 text-info" />
                           {ticket.events.location}
                         </div>
-                        <div className="flex items-center text-sm text-gray-600">
-                          <UserIcon className="h-4 w-4 mr-2 text-purple-500" />
+                        <div className="flex items-center text-sm text-base-content/70">
+                          <UserIcon className="mr-2 h-4 w-4 text-secondary" />
                           {ticket.attendee_name}
                         </div>
-                        <div className="flex items-center text-sm text-gray-600">
-                          <EnvelopeIcon className="h-4 w-4 mr-2 text-orange-500" />
+                        <div className="flex items-center text-sm text-base-content/70">
+                          <EnvelopeIcon className="mr-2 h-4 w-4 text-warning" />
                           {ticket.email}
                         </div>
-                        <div className="flex items-center text-sm text-gray-600">
-                          <DocumentTextIcon className="h-4 w-4 mr-2 text-indigo-500" />
+                        <div className="flex items-center text-sm text-base-content/70">
+                          <DocumentTextIcon className="mr-2 h-4 w-4 text-primary" />
                           Purchased: {formatDate(ticket.created_at)}
                         </div>
                       </div>
                     )}
 
-                    <div className="flex justify-between items-center pt-4 border-t border-gray-100">
-                      <span className="text-lg font-semibold text-green-600">
+                    <div className="flex items-center justify-between border-t border-base-300 pt-4">
+                      <span className="text-lg font-semibold text-primary">
                         {ticket.events ? formatPrice(ticket.events.price) : "N/A"}
                       </span>
                       <button
-                        className="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 transition-all duration-200 font-semibold shadow-md hover:shadow-lg flex items-center gap-2"
+                        className="btn btn-primary btn-sm"
                         onClick={() => handleViewQR(ticket)}
                       >
                         <QrCodeIcon className="h-4 w-4" />
@@ -993,55 +971,54 @@ function AttendeeDashboard({ user }: { user: User }) {
             </div>
           </div>
         ) : (
-          // Show grouped events
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Object.values(groupedTickets).map(({ event, tickets: eventTickets }) => (
               <div
                 key={event.id}
-                className="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:scale-105 cursor-pointer"
+                className="card card-border bg-base-100 shadow-md cursor-pointer overflow-hidden"
                 onClick={() => handleEventClick(eventTickets)}
               >
                 {event.poster_url && (
-                  <div className="w-full h-48 relative">
+                  <figure className="relative h-48 w-full">
                     <Image
                       src={event.poster_url}
                       alt={event.title + " poster"}
                       fill
                       className="object-cover"
                     />
-                  </div>
+                  </figure>
                 )}
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-4">
-                    <h3 className="text-xl font-bold text-gray-800 line-clamp-2">
+                <div className="card-body">
+                  <div className="mb-4 flex items-start justify-between">
+                    <h3 className="card-title line-clamp-2 text-base-content">
                       {event.title}
                     </h3>
-                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                    <span className="badge badge-primary badge-soft">
                       {eventTickets.length} {eventTickets.length === 1 ? 'ticket' : 'tickets'}
                     </span>
                   </div>
 
-                  <div className="space-y-3 mb-4">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <CalendarIcon className="h-4 w-4 mr-2 text-green-500" />
+                  <div className="mb-4 space-y-3">
+                    <div className="flex items-center text-sm text-base-content/70">
+                      <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
                       {formatDate(event.date)}
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <MapPinIcon className="h-4 w-4 mr-2 text-blue-500" />
+                    <div className="flex items-center text-sm text-base-content/70">
+                      <MapPinIcon className="mr-2 h-4 w-4 text-info" />
                       {event.location}
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <TicketIcon className="h-4 w-4 mr-2 text-purple-500" />
+                    <div className="flex items-center text-sm text-base-content/70">
+                      <TicketIcon className="mr-2 h-4 w-4 text-secondary" />
                       {formatPrice(event.price)}
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center pt-4 border-t border-gray-100">
-                    <span className="text-lg font-semibold text-green-600">
+                  <div className="flex items-center justify-between border-t border-base-300 pt-4">
+                    <span className="text-lg font-semibold text-primary">
                       {formatPrice(event.price)}
                     </span>
                     <button
-                      className="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 transition-all duration-200 font-semibold shadow-md hover:shadow-lg flex items-center gap-2"
+                      className="btn btn-primary btn-sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleEventClick(eventTickets);
@@ -1057,13 +1034,14 @@ function AttendeeDashboard({ user }: { user: User }) {
           </div>
         )}
 
-        {/* QR Code Modal */}
         {qrModalOpen && selectedTicket && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75">
-            <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full relative">
+          <div className="modal modal-open">
+            <div className="modal-box max-w-sm" role="dialog" aria-labelledby="ticket-qr-title">
               <button
-                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+                type="button"
+                className="btn btn-sm btn-circle btn-ghost absolute top-2 right-2"
                 onClick={() => setQrModalOpen(false)}
+                aria-label="Close"
               >
                 <svg
                   className="h-6 w-6"
@@ -1079,10 +1057,10 @@ function AttendeeDashboard({ user }: { user: User }) {
                   />
                 </svg>
               </button>
-              <h3 className="text-xl font-bold mb-4 text-center text-gray-800">
+              <h3 id="ticket-qr-title" className="mb-4 text-center text-xl font-bold text-base-content">
                 Your Ticket QR Code
               </h3>
-              <div ref={qrRef} className="flex justify-center mb-4 p-4 bg-white rounded-xl shadow-lg">
+              <div ref={qrRef} className="mb-4 flex justify-center rounded-box bg-base-100 p-4 shadow-md">
                 <QRCodeCanvas
                   value={selectedTicket!.qr_code_data || selectedTicket!.id}
                   size={220}
@@ -1094,7 +1072,7 @@ function AttendeeDashboard({ user }: { user: User }) {
               </div>
               <div className="flex justify-center">
                 <button
-                  className="bg-green-500 text-white px-6 py-3 rounded-xl hover:bg-green-600 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl"
+                  className="btn btn-primary"
                   onClick={handleDownloadQR}
                 >
                   Download QR
