@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/utils/supabaseClient";
 import { getProductRole } from "@/utils/roles";
+import { isSuperAdminUser } from "@/utils/superAdmin";
 import { User } from "@supabase/supabase-js";
 import { 
   CalendarIcon, 
@@ -46,6 +47,7 @@ export default function EditEvent() {
   const [eventNotFound, setEventNotFound] = useState(false);
   const [doorCount, setDoorCount] = useState(0);
   const [activeSection, setActiveSection] = useState<"details" | "door">("details");
+  const [ownsEvent, setOwnsEvent] = useState(false);
   const router = useRouter();
   const params = useParams();
   const eventId = params.id as string;
@@ -60,9 +62,9 @@ export default function EditEvent() {
     totalTicketsInput: "",
   });
 
-  const loadEventData = useCallback(async (userId: string) => {
+  const loadEventData = useCallback(async (currentUser: User) => {
     try {
-      console.log('Loading event data for event ID:', eventId, 'and user ID:', userId);
+      console.log('Loading event data for event ID:', eventId, 'and user ID:', currentUser.id);
       
       const { data: allEvents, error: allEventsError } = await supabase
         .from('events')
@@ -79,13 +81,16 @@ export default function EditEvent() {
 
       const event = allEvents[0];
       console.log('Found event:', event);
-      console.log('Event organizer_id:', event.organizer_id, 'User ID:', userId);
+      console.log('Event organizer_id:', event.organizer_id, 'User ID:', currentUser.id);
 
-      if (event.organizer_id !== userId) {
+      const owns = event.organizer_id === currentUser.id;
+      if (!owns && !isSuperAdminUser(currentUser)) {
         console.error('User does not own this event');
+        setOwnsEvent(false);
         setEventNotFound(true);
         return;
       }
+      setOwnsEvent(owns);
 
       const eventDate = new Date(event.date);
       const dateString = eventDate.toISOString().split('T')[0];
@@ -116,13 +121,13 @@ export default function EditEvent() {
         return;
       }
 
-      if (getProductRole(session.user) !== "organizer") {
+      if (getProductRole(session.user) !== "organizer" && !isSuperAdminUser(session.user)) {
         router.push('/dashboard');
         return;
       }
 
       setUser(session.user);
-      await loadEventData(session.user.id);
+      await loadEventData(session.user);
       setLoading(false);
     };
 
@@ -465,6 +470,11 @@ export default function EditEvent() {
                   </div>
                 )}
 
+                {!ownsEvent && (
+                  <p className="text-sm text-base-content/70">
+                    You can manage scanner access for this event. Event details stay with the owner.
+                  </p>
+                )}
                 <div className="flex flex-col gap-4 border-t border-base-300 pt-6 sm:flex-row">
                   <button
                     type="button"
@@ -476,7 +486,7 @@ export default function EditEvent() {
                   </button>
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || !ownsEvent}
                     className="btn btn-primary btn-pill flex-1"
                   >
                     {submitting ? (

@@ -75,8 +75,8 @@ describe("DoorTeamSection", () => {
       },
     ]);
     render(<DoorTeamSection eventId="evt-1" />);
-    expect(await screen.findByText("Hasn't signed in yet")).toBeTruthy();
-    expect(screen.getByText("Signed in · can scan")).toBeTruthy();
+    expect(await screen.findByText("Pending invite")).toBeTruthy();
+    expect(screen.getByText("Active")).toBeTruthy();
     expect(screen.getAllByText(/Added \d{1,2} Nov 2026/).length).toBe(2);
   });
 
