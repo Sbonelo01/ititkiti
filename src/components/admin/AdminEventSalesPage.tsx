@@ -95,16 +95,18 @@ export default function AdminEventSalesPage({ embedded = false }: { embedded?: b
   if (authorized === false) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
-        <div className="rounded-2xl bg-white p-8 text-center shadow-xl">
-          <h2 className="mb-4 text-2xl font-bold text-gray-800">Unauthorized</h2>
-          <p className="mb-4 text-gray-600">You do not have permission to view platform sales.</p>
-          {embedded ? (
-            <Link href="/" className="text-sm font-semibold text-green-800 underline">
-              Home
-            </Link>
-          ) : (
-            <p className="text-sm text-gray-500">Redirecting to dashboard...</p>
-          )}
+        <div className="card card-border bg-base-100 shadow-md">
+          <div className="card-body text-center [&_p]:grow-0">
+            <h2 className="mb-4 text-2xl font-bold text-base-content">Unauthorized</h2>
+            <p className="mb-4 text-base-content/70">You do not have permission to view platform sales.</p>
+            {embedded ? (
+              <Link href="/" className="link link-primary text-sm font-semibold">
+                Home
+              </Link>
+            ) : (
+              <p className="text-sm text-base-content/70">Redirecting to dashboard...</p>
+            )}
+          </div>
         </div>
       </div>
     );

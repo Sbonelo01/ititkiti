@@ -45,7 +45,7 @@ const PaystackPaymentButton: React.FC<PaystackProps> = ({
     onSuccess: () => onSuccess(reference),
     onClose,
     ...(paystackMetadata && { metadata: paystackMetadata }),
-    className: "bg-green-500 text-white px-6 py-3 rounded-xl font-bold text-lg w-full hover:bg-green-600 transition-all duration-200 shadow-lg hover:shadow-xl",
+    className: "btn btn-primary btn-lg btn-block",
   };
 
   return <PaystackButton {...componentProps} />;

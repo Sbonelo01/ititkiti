@@ -75,21 +75,21 @@ export default function EventOnboardingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div className="modal modal-open modal-bottom sm:modal-middle">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl overflow-hidden"
+        className="modal-box p-0"
       >
-        <div className="flex items-center justify-between px-5 py-4 bg-[#F0FDF4] border-b border-[#22C55E]/20">
+        <div className="flex items-center justify-between border-b border-base-300 bg-base-200 px-5 py-4">
           <TikitiWordmark />
           <div className="flex items-center gap-3">
-            <p className="text-xs font-semibold text-[#166534]">{step} / 3</p>
+            <p className="badge badge-primary badge-soft">{step} / 3</p>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-gray-500 hover:bg-white"
+              className="btn btn-sm btn-circle btn-ghost"
               aria-label="Dismiss"
             >
               <XMarkIcon className="h-5 w-5" />
@@ -100,27 +100,27 @@ export default function EventOnboardingModal({
         <div className="p-5 sm:p-6">
           {step === 1 && (
             <div className="space-y-4">
-              <h2 id="onboarding-title" className="text-2xl font-bold text-gray-900">
+              <h2 id="onboarding-title" className="text-2xl font-bold text-base-content">
                 {copy.step1Title}
               </h2>
-              <p className="text-gray-600">{copy.step1Body}</p>
-              <p className="text-sm font-medium text-gray-800">{eventTitle}</p>
-              <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
-                <p className="flex-1 text-xs text-gray-600 truncate">{url}</p>
+              <p className="text-base-content/70">{copy.step1Body}</p>
+              <p className="text-sm font-medium text-base-content">{eventTitle}</p>
+              <div className="flex items-center gap-2 rounded-box border border-base-300 bg-base-200 px-3 py-2">
+                <p className="flex-1 truncate text-xs text-base-content/70">{url}</p>
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#166534]"
+                  className="btn btn-ghost btn-sm text-secondary"
                 >
                   {copied ? <CheckIcon className="h-4 w-4" /> : <LinkIcon className="h-4 w-4" />}
                   {copied ? copy.copiedCta : copy.copyCta}
                 </button>
               </div>
-              <p className="text-xs text-gray-500">{copy.checklistShareHelper}</p>
+              <p className="text-xs text-base-content/70">{copy.checklistShareHelper}</p>
               <button
                 type="button"
                 onClick={shareLink}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] text-white py-3 font-semibold hover:bg-[#15803D]"
+                className="btn btn-primary btn-block"
               >
                 <ShareIcon className="h-5 w-5" aria-hidden />
                 {copy.shareEventCta}
@@ -130,13 +130,13 @@ export default function EventOnboardingModal({
 
           {step === 2 && (
             <div className="space-y-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#166534]">{copy.step2Title}</p>
-              <h2 id="onboarding-title" className="text-2xl font-bold text-gray-900">
+              <p className="text-xs font-bold uppercase tracking-wide text-secondary">{copy.step2Title}</p>
+              <h2 id="onboarding-title" className="text-2xl font-bold text-base-content">
                 {copy.getScannerCta}
               </h2>
-              <p className="text-gray-600">{ORGANIZER_COPY.empty.scannerNotConnected}</p>
-              <p className="text-sm text-gray-600">{copy.step2Body}</p>
-              <p className="text-sm text-gray-500">{copy.scannerTestHelper}</p>
+              <p className="text-base-content/70">{ORGANIZER_COPY.empty.scannerNotConnected}</p>
+              <p className="text-sm text-base-content/70">{copy.step2Body}</p>
+              <p className="text-sm text-base-content/70">{copy.scannerTestHelper}</p>
               <ScannerAppLink
                 className="w-full"
                 onClick={() => patchEventChecklist(eventId, { scannerDone: true })}
@@ -144,7 +144,7 @@ export default function EventOnboardingModal({
               <button
                 type="button"
                 onClick={markScannerDone}
-                className="w-full rounded-xl border border-gray-200 bg-white py-3 font-semibold text-gray-700 hover:bg-gray-50"
+                className="btn btn-outline btn-block"
               >
                 {copy.laterCta}
               </button>
@@ -153,23 +153,23 @@ export default function EventOnboardingModal({
 
           {step === 3 && (
             <div className="space-y-4">
-              <h2 id="onboarding-title" className="text-2xl font-bold text-gray-900">
+              <h2 id="onboarding-title" className="text-2xl font-bold text-base-content">
                 {copy.step3Title}
               </h2>
-              <p className="text-gray-600 leading-relaxed">{copy.step3Body}</p>
-              <p className="rounded-xl bg-[#F0FDF4] border border-[#22C55E]/30 px-4 py-3 text-sm font-semibold text-[#166534]">
+              <p className="leading-relaxed text-base-content/70">{copy.step3Body}</p>
+              <p className="alert alert-soft alert-success text-sm font-semibold">
                 {copy.faceValueCallout}
               </p>
               <a
                 href="/faq#invoices"
-                className="inline-block text-sm font-semibold text-[#15803D] hover:underline"
+                className="link link-hover inline-block text-sm font-semibold text-secondary"
               >
                 {copy.howInvoicesWork}
               </a>
               <button
                 type="button"
                 onClick={onFinished}
-                className="w-full rounded-xl bg-[#16A34A] text-white py-3 font-semibold hover:bg-[#15803D]"
+                className="btn btn-primary btn-block"
               >
                 {copy.gotItCta}
               </button>

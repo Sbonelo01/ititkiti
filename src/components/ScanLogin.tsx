@@ -77,82 +77,80 @@ export default function ScanLogin({ returnPath }: ScanLoginProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black px-4 text-white">
-      <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold">Staff scanner</h1>
-        <p className="mt-2 text-sm text-gray-400">
-          Sign in with the email an organizer invited. Google sign-in alone does not grant access.
-        </p>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-neutral px-4 text-neutral-content">
+      <div className="card card-border w-full max-w-sm bg-neutral text-neutral-content">
+        <div className="card-body">
+          <h1 className="text-2xl font-bold">Staff scanner</h1>
+          <p className="!grow-0 text-sm text-neutral-content/70">
+            Sign in with the email an organizer invited. Google sign-in alone does not grant access.
+          </p>
 
-        <button
-          type="button"
-          onClick={() => {
-            void handleGoogle();
-          }}
-          disabled={passwordLoading || googleLoading}
-          className="mt-6 inline-flex w-full items-center justify-center gap-3 rounded-xl border border-white/20 bg-white px-4 py-3 font-bold text-gray-900 hover:bg-gray-100 disabled:opacity-50"
-        >
-          {googleLoading ? (
-            "Continuing with Google…"
-          ) : (
-            <>
-              <GoogleGlyph />
-              Continue with Google
-            </>
-          )}
-        </button>
-
-        <div className="my-4 flex items-center gap-3 text-sm text-gray-500">
-          <span className="h-px flex-1 bg-white/15" />
-          or email
-          <span className="h-px flex-1 bg-white/15" />
-        </div>
-
-        <form onSubmit={(event) => { void handlePassword(event); }} className="space-y-3">
-          <label className="block text-sm font-semibold" htmlFor="scan-email">
-            Email
-          </label>
-          <input
-            id="scan-email"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-white outline-none focus:ring-2 focus:ring-green-500"
-          />
-          <label className="block text-sm font-semibold" htmlFor="scan-password">
-            Password
-          </label>
-          <input
-            id="scan-password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-white outline-none focus:ring-2 focus:ring-green-500"
-          />
-          {error && (
-            <p role="alert" className="text-sm text-red-300">
-              {error}
-            </p>
-          )}
           <button
-            type="submit"
+            type="button"
+            onClick={() => {
+              void handleGoogle();
+            }}
             disabled={passwordLoading || googleLoading}
-            className="w-full rounded-xl bg-green-600 px-4 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+            className="btn btn-block bg-base-100 text-base-content hover:bg-base-200"
           >
-            {passwordLoading ? "Signing in…" : "Sign in"}
+            {googleLoading ? (
+              "Continuing with Google…"
+            ) : (
+              <>
+                <GoogleGlyph />
+                Continue with Google
+              </>
+            )}
           </button>
-        </form>
 
-        <p className="mt-4 text-center text-sm text-gray-400">
-          No account yet?{" "}
-          <a href={createAccountHref} className="font-semibold text-green-400">
-            Create one
-          </a>
-        </p>
+          <div className="divider text-sm text-neutral-content/60">or email</div>
+
+          <form onSubmit={(event) => { void handlePassword(event); }} className="space-y-3">
+            <label className="label font-semibold text-neutral-content" htmlFor="scan-email">
+              Email
+            </label>
+            <input
+              id="scan-email"
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="input w-full bg-base-100 text-base-content"
+            />
+            <label className="label font-semibold text-neutral-content" htmlFor="scan-password">
+              Password
+            </label>
+            <input
+              id="scan-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="input w-full bg-base-100 text-base-content"
+            />
+            {error && (
+              <div role="alert" className="alert alert-error alert-soft text-sm">
+                <span>{error}</span>
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={passwordLoading || googleLoading}
+              className="btn btn-primary btn-block"
+            >
+              {passwordLoading ? "Signing in…" : "Sign in"}
+            </button>
+          </form>
+
+          <p className="!grow-0 text-center text-sm text-neutral-content/70">
+            No account yet?{" "}
+            <a href={createAccountHref} className="link link-primary font-semibold">
+              Create one
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   );

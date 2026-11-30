@@ -11,12 +11,9 @@ type ScannerAppLinkProps = {
 };
 
 const variantClasses: Record<NonNullable<ScannerAppLinkProps["variant"]>, string> = {
-  primary:
-    "bg-[#16A34A] text-white hover:bg-[#15803D] shadow-md px-6 py-3 text-sm sm:text-base",
-  light:
-    "bg-white text-green-800 hover:bg-green-50 shadow-lg px-6 py-3 text-sm sm:text-base",
-  outline:
-    "border border-white/30 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm px-5 py-2.5 text-sm",
+  primary: "btn-primary",
+  light: "bg-base-100 text-secondary border-base-100 hover:bg-base-200",
+  outline: "btn-outline border-base-100/40 bg-base-100/10 text-base-100 hover:bg-base-100/20",
 };
 
 export default function ScannerAppLink({
@@ -34,7 +31,7 @@ export default function ScannerAppLink({
       target="_blank"
       rel="noopener noreferrer"
       onClick={onClick}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors ${variantClasses[variant]} ${className}`}
+      className={`btn btn-pill ${variantClasses[variant]} ${className}`}
     >
       {showIcon ? <QrCodeIcon className="h-5 w-5 shrink-0" aria-hidden /> : null}
       {text}

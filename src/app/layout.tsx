@@ -46,19 +46,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-ZA">
+    <html lang="en-ZA" data-theme="tikiti">
       <body
-        className={`${roboto.variable} ${plusJakarta.variable} antialiased bg-background text-foreground font-sans`}
+        className={`${roboto.variable} ${plusJakarta.variable} antialiased bg-base-100 text-base-content font-sans`}
       >
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-gray-950 focus:px-3 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[70] btn btn-neutral"
         >
           Skip to content
         </a>
         <Navbar />
         <AuthPendingRedirect />
-        <main id="main" className="pt-16 md:pt-20 pb-[var(--mobile-nav-offset)] md:pb-8 min-h-screen bg-background">
+        <main id="main" className="pt-16 md:pt-20 pb-[var(--mobile-nav-offset)] md:pb-8 min-h-screen bg-base-100">
           {children}
         </main>
         <Footer />

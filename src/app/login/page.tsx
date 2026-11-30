@@ -300,9 +300,8 @@ function LoginForm() {
     setCompanyLogoPreview(null);
   };
 
-  const fieldClass =
-    "mb-3 w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-base text-gray-900 placeholder:text-gray-500 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green-700)]";
-  const labelClass = "mb-1.5 block text-sm font-bold text-gray-900";
+  const fieldClass = "input w-full mb-3";
+  const labelClass = "label font-bold text-base-content";
   const sellSignup = isSellRedirect && !isLogin;
   const examples = buildPricingExamples();
 
@@ -329,36 +328,37 @@ function LoginForm() {
           : "Create an account to buy QR tickets or list an event. Listing is free, and organizers keep 100% of ticket face value.";
 
   return (
-    <div className="bg-[#F7FBF8] text-gray-950">
+    <div className="bg-base-200 text-base-content">
       <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
-        <p className="inline-flex rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-green-700">
+        <p className="badge badge-primary badge-soft">
           {sellSignup ? "Organizer sign-up" : isLogin ? "Sign in" : "Create account"}
         </p>
         <h1 id="auth-title" className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
           {title}
         </h1>
-        <p id="auth-lede" className="mt-3 max-w-2xl text-lg text-gray-600">
+        <p id="auth-lede" className="mt-3 max-w-2xl text-lg text-base-content/70">
           {lede}
         </p>
       </section>
 
       <section className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2">
-        <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-lg sm:p-8">
+        <div className="card card-border bg-base-100 shadow-md">
+          <div className="card-body p-6 sm:p-8">
           {sellSignup && (
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-green-200 bg-green-50 px-4 py-3">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-box border border-primary/30 bg-primary/10 px-4 py-3">
               <div>
                 <p className="font-bold">Organizer account</p>
-                <p className="text-sm text-gray-600">You&apos;ll list your event right after this.</p>
+                <p className="text-sm text-base-content/70">You&apos;ll list your event right after this.</p>
               </div>
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-green-900">
+              <span className="badge badge-outline">
                 Selling tickets
               </span>
             </div>
           )}
           {sellSignup && (
-            <p className="mb-4 text-sm text-gray-600">
+            <p className="mb-4 text-sm text-base-content/70">
               Buying tickets instead?{" "}
-              <Link href="/events" className="font-bold text-green-800 underline">
+              <Link href="/events" className="link link-primary font-bold">
                 Browse events
               </Link>
               .
@@ -369,7 +369,7 @@ function LoginForm() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading || googleLoading}
-            className="inline-flex w-full items-center justify-center gap-3 rounded-xl border border-gray-300 bg-white px-4 py-3 font-bold text-gray-900 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green-700)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-outline btn-block bg-base-100"
           >
             {googleLoading ? (
               "Continuing with Google…"
@@ -380,25 +380,21 @@ function LoginForm() {
               </>
             )}
           </button>
-          <p className="mt-2 text-center text-xs text-gray-600">
+          <p className="mt-2 text-center text-xs text-base-content/70">
             New Google accounts start as ticket buyers. You can enable selling after sign-in.
           </p>
 
-          <div className="my-4 flex items-center gap-3 text-sm text-gray-500">
-            <span className="h-px flex-1 bg-gray-200" />
-            or continue with email
-            <span className="h-px flex-1 bg-gray-200" />
-          </div>
+          <div className="divider">or continue with email</div>
 
           {(error || message) && (
             <div className="mb-4">
               {error && (
-                <p id="form-error" role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <p id="form-error" role="alert" className="alert alert-error alert-soft text-sm">
                   {error}
                 </p>
               )}
               {message && (
-                <p id="form-status" role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+                <p id="form-status" role="status" className="alert alert-success alert-soft text-sm">
                   {message}
                 </p>
               )}
@@ -407,41 +403,41 @@ function LoginForm() {
 
           <form onSubmit={handleAuth} className="space-y-1">
             {!isLogin && !sellSignup && (
-              <fieldset className="mb-4">
-                <legend className="mb-2 text-sm font-bold text-gray-900">I am a</legend>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-white p-3 ${role === "attendee" ? "border-green-600" : "border-gray-200"}`}>
+              <fieldset className="fieldset mb-4">
+                <legend className="fieldset-legend">I am a</legend>
+                <div className="grid grid-cols-1 gap-3 text-base sm:grid-cols-2">
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-box border-2 bg-base-100 p-3 ${role === "attendee" ? "border-primary" : "border-base-300"}`}>
                     <input
                       type="radio"
                       name="role"
                       value="attendee"
                       checked={role === "attendee"}
                       onChange={() => setRole("attendee")}
-                      className="mt-1"
+                      className="radio radio-primary mt-1"
                     />
                     <span>
                       <span className="flex items-center font-semibold">
-                        <UserIcon className="mr-2 h-5 w-5 text-green-700" aria-hidden />
+                        <UserIcon className="mr-2 h-5 w-5 text-primary" aria-hidden />
                         Attendee
                       </span>
-                      <span className="block text-sm text-gray-600">I want to buy tickets</span>
+                      <span className="block text-sm text-base-content/70">I want to buy tickets</span>
                     </span>
                   </label>
-                  <label className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-white p-3 ${role === "organizer" ? "border-green-600" : "border-gray-200"}`}>
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-box border-2 bg-base-100 p-3 ${role === "organizer" ? "border-primary" : "border-base-300"}`}>
                     <input
                       type="radio"
                       name="role"
                       value="organizer"
                       checked={role === "organizer"}
                       onChange={() => setRole("organizer")}
-                      className="mt-1"
+                      className="radio radio-primary mt-1"
                     />
                     <span>
                       <span className="flex items-center font-semibold">
-                        <BuildingOfficeIcon className="mr-2 h-5 w-5 text-green-700" aria-hidden />
+                        <BuildingOfficeIcon className="mr-2 h-5 w-5 text-primary" aria-hidden />
                         Organizer
                       </span>
-                      <span className="block text-sm text-gray-600">I want to create events</span>
+                      <span className="block text-sm text-base-content/70">I want to create events</span>
                     </span>
                   </label>
                 </div>
@@ -546,11 +542,11 @@ function LoginForm() {
             </div>
 
             {!isLogin && role === "organizer" && (
-              <details className="mb-4 rounded-xl border border-gray-200 p-4">
-                <summary className="cursor-pointer text-sm font-bold text-gray-900">
+              <details className="mb-4 rounded-box border border-base-300 p-4">
+                <summary className="cursor-pointer text-sm font-bold text-base-content">
                   Company logo (optional)
                 </summary>
-                <p className="mt-2 text-xs text-gray-600">
+                <p className="mt-2 text-xs text-base-content/70">
                   You can add a logo now or later from your profile.
                 </p>
                 <label htmlFor="company-logo" className={`${labelClass} mt-3`}>
@@ -561,10 +557,10 @@ function LoginForm() {
                   type="file"
                   accept="image/*"
                   onChange={handleLogoChange}
-                  className="w-full text-sm"
+                  className="file-input w-full"
                 />
                 {companyLogoPreview && (
-                  <div className="relative mt-3 h-32 w-full overflow-hidden rounded-xl border border-gray-200">
+                  <div className="relative mt-3 h-32 w-full overflow-hidden rounded-box border border-base-300">
                     <Image src={companyLogoPreview} alt="Company logo preview" fill className="object-contain" />
                   </div>
                 )}
@@ -588,41 +584,45 @@ function LoginForm() {
               )}
             </CtaButton>
 
-            <p className="pt-4 text-center text-gray-600">
+            <p className="pt-4 text-center text-base-content/70">
               {isLogin ? "Don't have an account? " : "Already have an account? "}
               <button
                 type="button"
                 onClick={handleToggle}
-                className="font-bold text-green-800 underline"
+                className="link link-primary font-bold"
               >
                 {isLogin ? "Sign up" : "Sign in"}
               </button>
             </p>
           </form>
+          </div>
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-lg">
+          <div className="card card-border bg-base-100 shadow-md">
+            <div className="card-body">
             <h2 className="text-xl font-extrabold">What you keep</h2>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-sm text-base-content/70">
               You receive 100% of ticket face value. Buyers pay the platform fee at checkout.
             </p>
             <dl className="mt-4 text-sm">
               {examples.map((example) => (
-                <div key={example.tierId} className="flex justify-between gap-3 border-b border-gray-100 py-2">
+                <div key={example.tierId} className="flex justify-between gap-3 border-b border-base-300 py-2">
                   <dt>{example.label}</dt>
                   <dd className="font-bold">Buyer pays {example.tierAmountLabel}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-xs text-gray-500">
+            <p className="mt-3 text-xs text-base-content/60">
               Listing is free. Card processing is included in the buyer fee. Example: a{" "}
               {formatZar(examples[1]?.faceZar ?? 100)} ticket adds a {formatZar(examples[1]?.feeZar ?? 10)} buyer fee.
             </p>
+            </div>
           </div>
-          <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-lg">
+          <div className="card card-border bg-base-100 shadow-md">
+            <div className="card-body">
             <h2 className="text-xl font-extrabold">What happens next</h2>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-gray-700">
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-base-content/80">
               {sellSignup ? (
                 <>
                   <li>Create your organizer account.</li>
@@ -644,28 +644,29 @@ function LoginForm() {
                 </>
               )}
             </ol>
+            </div>
           </div>
         </aside>
       </section>
 
       {showLogoPrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" role="dialog" aria-labelledby="logo-upload-title">
-            <h2 id="logo-upload-title" className="text-2xl font-bold text-gray-900">
+        <div className="modal modal-open modal-middle z-50">
+          <div className="modal-box" role="dialog" aria-labelledby="logo-upload-title">
+            <h2 id="logo-upload-title" className="text-2xl font-bold text-base-content">
               Upload company logo
             </h2>
-            <p className="mt-2 text-gray-600">
+            <p className="mt-2 text-base-content/70">
               You selected a company logo during sign up. Would you like to upload it now?
             </p>
             {companyLogoPreview && (
-              <div className="relative mt-4 h-32 w-full overflow-hidden rounded-xl border border-gray-200">
+              <div className="relative mt-4 h-32 w-full overflow-hidden rounded-box border border-base-300">
                 <Image src={companyLogoPreview} alt="Company logo preview" fill className="object-contain" />
               </div>
             )}
             <div className="mt-6 flex gap-3">
               <button
                 type="button"
-                className="flex-1 rounded-xl border border-gray-300 px-4 py-3 text-gray-800 hover:bg-gray-50"
+                className="btn btn-outline flex-1"
                 onClick={() => {
                   setShowLogoPrompt(false);
                   setCompanyLogo(null);
@@ -677,7 +678,7 @@ function LoginForm() {
               </button>
               <button
                 type="button"
-                className="flex-1 rounded-xl bg-green-600 px-4 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                className="btn btn-primary flex-1"
                 onClick={handleLogoUploadAfterAuth}
                 disabled={logoUploadLoading}
               >
@@ -685,6 +686,17 @@ function LoginForm() {
               </button>
             </div>
           </div>
+          <button
+            type="button"
+            className="modal-backdrop"
+            aria-label="Close"
+            disabled={logoUploadLoading}
+            onClick={() => {
+              setShowLogoPrompt(false);
+              setCompanyLogo(null);
+              setCompanyLogoPreview(null);
+            }}
+          />
         </div>
       )}
     </div>

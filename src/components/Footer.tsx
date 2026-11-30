@@ -57,8 +57,8 @@ export default function Footer() {
   if (pathname === "/scan") return null;
 
   return (
-    <footer className="bg-[#0B1510] pb-[var(--mobile-nav-offset)] text-gray-200 md:pb-0">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="bg-neutral pb-[var(--mobile-nav-offset)] text-neutral-content md:pb-0">
+      <div className="footer footer-vertical mx-auto max-w-6xl px-4 py-12 sm:footer-horizontal sm:px-6">
         <div>
           <Link href="/" className="inline-flex" aria-label="Tikiti home">
             <Image
@@ -69,100 +69,90 @@ export default function Footer() {
               className="h-10 w-auto"
             />
           </Link>
-          <p className="mt-4 text-sm leading-relaxed text-gray-300">
+          <p className="max-w-xs text-sm leading-relaxed">
             Paperless event ticketing in South Africa. Organizers keep 100% of ticket face value.
             Buyers pay a small platform fee at checkout.
           </p>
-          <p className="mt-4 text-sm leading-relaxed text-gray-300">
+          <p className="text-sm leading-relaxed">
             IZIBONELO TECH PTY LTD
             <br />
             Durban, South Africa
             <br />
-            <a className="font-semibold text-green-50 hover:underline" href="tel:+27610692364">
+            <a className="link link-hover font-semibold" href="tel:+27610692364">
               +27 61 069 2364
             </a>
             <br />
-            <a className="font-semibold text-green-50 hover:underline" href="mailto:info@tikiti.fun">
+            <a className="link link-hover font-semibold" href="mailto:info@tikiti.fun">
               info@tikiti.fun
             </a>
           </p>
-          <div className="mt-4 flex items-center gap-3">
-            <a href="https://www.facebook.com/tiikiitii" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="rounded-lg bg-white/10 p-2 hover:bg-green-700">
+          <div className="mt-2 flex items-center gap-2">
+            <a href="https://www.facebook.com/tiikiitii" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="btn btn-square btn-sm border-0 bg-base-100/10 text-neutral-content hover:bg-primary">
               <FaFacebook className="h-5 w-5" />
             </a>
-            <a href="https://www.instagram.com/tikiti_fun" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="rounded-lg bg-white/10 p-2 hover:bg-green-700">
+            <a href="https://www.instagram.com/tikiti_fun" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="btn btn-square btn-sm border-0 bg-base-100/10 text-neutral-content hover:bg-primary">
               <FaInstagram className="h-5 w-5" />
             </a>
-            <a href="https://www.tiktok.com/@tikiti.fun" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="rounded-lg bg-white/10 p-2 hover:bg-green-700">
+            <a href="https://www.tiktok.com/@tikiti.fun" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="btn btn-square btn-sm border-0 bg-base-100/10 text-neutral-content hover:bg-primary">
               <FaTiktok className="h-5 w-5" />
             </a>
-            <a href="https://www.youtube.com/@tikiti_fun" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="rounded-lg bg-white/10 p-2 hover:bg-green-700">
+            <a href="https://www.youtube.com/@tikiti_fun" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="btn btn-square btn-sm border-0 bg-base-100/10 text-neutral-content hover:bg-primary">
               <FaYoutube className="h-5 w-5" />
             </a>
           </div>
         </div>
 
-        <div>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-white">For guests</h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/events">Browse events</Link></li>
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/login">Sign in</Link></li>
-          </ul>
-        </div>
+        <nav>
+          <h2 className="footer-title">For guests</h2>
+          <Link className="link link-hover font-semibold" href="/events">Browse events</Link>
+          <Link className="link link-hover font-semibold" href="/login">Sign in</Link>
+        </nav>
 
-        <div>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-white">For organizers</h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link className="font-semibold text-green-50 hover:underline" href={SELL_PATH}>Sell tickets</Link></li>
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/sell#pricing">How pricing works</Link></li>
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/login?redirect=/dashboard/create-event">Create organizer account</Link></li>
-            <li><a className="font-semibold text-green-50 hover:underline" href={SCANNER_APP_URL}>Tikiti Scanner</a></li>
-          </ul>
-        </div>
+        <nav>
+          <h2 className="footer-title">For organizers</h2>
+          <Link className="link link-hover font-semibold" href={SELL_PATH}>Sell tickets</Link>
+          <Link className="link link-hover font-semibold" href="/sell#pricing">How pricing works</Link>
+          <Link className="link link-hover font-semibold" href="/login?redirect=/dashboard/create-event">Create organizer account</Link>
+          <a className="link link-hover font-semibold" href={SCANNER_APP_URL}>Tikiti Scanner</a>
+        </nav>
 
-        <div>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-white">Support</h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/faq">FAQ</Link></li>
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/help">Help Centre</Link></li>
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/contact">Contact</Link></li>
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/terms">Terms</Link></li>
-            <li><Link className="font-semibold text-green-50 hover:underline" href="/privacy">Privacy</Link></li>
-          </ul>
-          <form onSubmit={handleSubscribe} className="mt-6">
-            <label htmlFor="footer-email" className="block text-sm font-semibold text-white">
-              Email updates
-            </label>
-            <div className="mt-2 flex flex-col gap-2">
-              <input
-                id="footer-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-gray-400 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green-700)]"
-              />
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="rounded-full bg-green-600 px-4 py-2 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-60"
-              >
-                {isSubmitting ? "Subscribing..." : "Subscribe"}
-              </button>
-            </div>
-            {subscribeMessage && <p className="mt-2 text-sm text-green-300" role="status">{subscribeMessage}</p>}
-            {subscribeError && <p className="mt-2 text-sm text-red-300" role="alert">{subscribeError}</p>}
-          </form>
-        </div>
+        <form onSubmit={handleSubscribe}>
+          <h2 className="footer-title">Support</h2>
+          <Link className="link link-hover font-semibold" href="/faq">FAQ</Link>
+          <Link className="link link-hover font-semibold" href="/help">Help Centre</Link>
+          <Link className="link link-hover font-semibold" href="/contact">Contact</Link>
+          <Link className="link link-hover font-semibold" href="/terms">Terms</Link>
+          <Link className="link link-hover font-semibold" href="/privacy">Privacy</Link>
+          <label htmlFor="footer-email" className="label mt-2 font-semibold text-neutral-content">
+            Email updates
+          </label>
+          <input
+            id="footer-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="input input-sm w-full border-base-100/15 bg-base-100/10 text-neutral-content placeholder:text-neutral-content/50"
+          />
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="btn btn-primary btn-sm"
+          >
+            {isSubmitting ? "Subscribing..." : "Subscribe"}
+          </button>
+          {subscribeMessage && <p className="text-sm text-success" role="status">{subscribeMessage}</p>}
+          {subscribeError && <p className="text-sm text-error" role="alert">{subscribeError}</p>}
+        </form>
       </div>
-      <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-sm text-gray-400 sm:px-6">
+      <div className="border-t border-base-100/10">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-sm text-neutral-content/70 sm:px-6">
           © {new Date().getFullYear()} IZIBONELO TECH PTY LTD. All rights reserved.
         </p>
-        <p className="mx-auto max-w-6xl px-4 pb-6 text-sm text-gray-400 sm:px-6">{POWERED_BY_LINE}</p>
+        <p className="mx-auto max-w-6xl px-4 pb-6 text-sm text-neutral-content/70 sm:px-6">{POWERED_BY_LINE}</p>
       </div>
     </footer>
   );

@@ -133,22 +133,22 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
-      <section className="bg-gradient-to-br from-green-700 to-green-800 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-base-200">
+      <section className="bg-gradient-to-br from-secondary to-primary py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">Find your next event</h1>
-          <p className="text-green-100 mb-6 max-w-xl mx-auto">
+          <p className="text-primary-content/80 mb-6 max-w-xl mx-auto">
             Instant QR tickets after checkout — no queues, no paper.
           </p>
-          <div className="max-w-2xl mx-auto flex flex-col sm:flex-row gap-2 rounded-2xl bg-white p-2 shadow-lg">
-            <label htmlFor="events-search" className="sr-only">Search events</label>
+          <div className="max-w-2xl mx-auto flex flex-col sm:flex-row gap-2 rounded-box bg-base-100 p-2 shadow-lg">
+            <label htmlFor="events-search" className="label sr-only">Search events</label>
             <input
               id="events-search"
               type="search"
               placeholder="Search by name, city, or venue…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="flex-1 rounded-xl border-0 px-4 py-3.5 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="input flex-1"
             />
           </div>
           <div className="mt-6 flex justify-center">
@@ -159,13 +159,13 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
   
       {/* Latest Events Carousel Section */}
       {latestEvents.length > 0 && (
-        <section className="bg-gradient-to-br from-green-600 via-green-700 to-green-800 py-16 shadow-2xl relative overflow-hidden">
+        <section className="bg-gradient-to-br from-primary via-primary to-secondary py-16 shadow-2xl relative overflow-hidden">
           {/* Animated background elements */}
           <div className="absolute inset-0 opacity-10">
-            <div className="absolute top-10 left-10 w-20 h-20 bg-white rounded-full animate-bounce"></div>
-            <div className="absolute top-20 right-20 w-16 h-16 bg-green-200 rounded-full animate-pulse"></div>
-            <div className="absolute bottom-10 left-1/4 w-12 h-12 bg-emerald-200 rounded-full animate-spin"></div>
-            <div className="absolute bottom-20 right-1/3 w-14 h-14 bg-teal-200 rounded-full animate-bounce"></div>
+            <div className="absolute top-10 left-10 w-20 h-20 bg-base-100 rounded-full animate-bounce"></div>
+            <div className="absolute top-20 right-20 w-16 h-16 bg-base-100/70 rounded-full animate-pulse"></div>
+            <div className="absolute bottom-10 left-1/4 w-12 h-12 bg-base-100/50 rounded-full animate-spin"></div>
+            <div className="absolute bottom-20 right-1/3 w-14 h-14 bg-base-100/60 rounded-full animate-bounce"></div>
           </div>
           
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -186,11 +186,12 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                 >
                   {latestEvents.map((event) => (
                     <div key={event.id} className="w-full flex-shrink-0">
-                      <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-2xl p-4 sm:p-8 mx-2 sm:mx-4 border border-white/20">
+                      <div className="card card-border bg-white/10 backdrop-blur-sm shadow-2xl mx-2 sm:mx-4 border-white/20">
+                        <div className="card-body p-4 sm:p-8">
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-center">
                           <div className="relative pt-8 sm:pt-0">
                             <div className="absolute top-0 right-0 z-10">
-                              <span className="bg-white text-green-600 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold shadow-lg">
+                              <span className="badge badge-ghost bg-base-100 text-primary shadow-lg">
                                 {event.total_tickets} tickets
                               </span>
                             </div>
@@ -216,7 +217,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                               </span>
                               <Link
                                 href={`/events/${event.id}`}
-                                className="w-full sm:w-auto inline-flex items-center justify-center bg-white text-green-600 px-6 py-3.5 rounded-xl hover:bg-green-50 transition-colors duration-200 font-semibold shadow-lg gap-2 touch-target"
+                                className="btn btn-pill bg-base-100 text-primary border-base-100 hover:bg-base-200 w-full sm:w-auto shadow-lg gap-2 touch-target"
                               >
                                 Get tickets
                                 <PlayIcon className="h-4 w-4" aria-hidden />
@@ -224,7 +225,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                             </div>
                           </div>
                           
-                          <div className="hidden lg:flex relative rounded-2xl p-8 text-center flex-col justify-center items-center h-full shadow-2xl overflow-hidden min-h-[14rem]">
+                          <div className="hidden lg:flex relative rounded-box p-8 text-center flex-col justify-center items-center h-full shadow-2xl overflow-hidden min-h-[14rem]">
                             {event.poster_url && (
                               <div className="absolute inset-0">
                                 <Image
@@ -244,6 +245,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                             </div>
                           </div>
                         </div>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -255,7 +257,9 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                 {latestEvents.map((_, index) => (
                   <button
                     key={index}
+                    type="button"
                     onClick={() => setCurrentCarouselIndex(index)}
+                    aria-label={`Show event ${index + 1}`}
                     className={`h-2.5 w-2.5 sm:w-4 sm:h-4 rounded-full transition-colors duration-200 touch-target ${
                       index === currentCarouselIndex
                         ? "bg-white shadow-lg"
@@ -273,10 +277,10 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
       <main className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
         <div className="mb-12">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">
+            <h2 className="text-4xl font-bold text-base-content mb-4">
               All Events
             </h2>
-            <p className="text-gray-600 text-lg">
+            <p className="text-base-content/70 text-lg">
               Discover amazing events happening around you
             </p>
           </div>
@@ -285,20 +289,24 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
           <div className="flex flex-col sm:flex-row gap-6 mb-8">
             <div className="flex-1 relative">
               <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
+                <MagnifyingGlassIcon className="h-5 w-5 text-base-content/40" />
               </div>
+              <label htmlFor="events-list-search" className="label sr-only">Search events</label>
               <input
+                id="events-list-search"
                 type="text"
                 placeholder="Search events..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-4 pr-12 py-3.5 text-base rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg bg-white text-gray-800 placeholder-gray-500 shadow-lg border-0"
+                className="input w-full pr-12 shadow-lg"
               />
             </div>
+            <label htmlFor="events-price-filter" className="label sr-only">Filter by price</label>
             <select
+              id="events-price-filter"
               value={filterPrice}
               onChange={(e) => setFilterPrice(e.target.value)}
-              className="px-6 py-3.5 text-base rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg bg-white text-gray-800 shadow-lg border-0"
+              className="select w-full sm:w-auto shadow-lg"
             >
               <option value="all">All Prices</option>
               <option value="free">Free</option>
@@ -309,10 +317,11 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
 
         {allEvents.length === 0 ? (
           <div className="text-center py-16">
-            <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto">
-              <MagnifyingGlassIcon className="h-16 w-16 text-gray-300 mx-auto mb-4" aria-hidden />
-              <h3 className="text-2xl font-bold text-gray-800 mb-4">No events found</h3>
-              <p className="text-gray-600 mb-6">
+            <div className="card card-border bg-base-100 shadow-md max-w-md mx-auto">
+              <div className="card-body items-center text-center">
+              <MagnifyingGlassIcon className="h-16 w-16 text-base-content/30 mx-auto mb-4" aria-hidden />
+              <h3 className="text-2xl font-bold text-base-content mb-4">No events found</h3>
+              <p className="text-base-content/70 mb-6">
                 {searchTerm
                   ? "Try a different search term or browse all events."
                   : "No events are live yet — be the first to sell tickets on Tikiti."}
@@ -322,13 +331,14 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                   Create the first event
                 </CtaLink>
               )}
+              </div>
             </div>
           </div>
         ) : (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {allEvents.map((event) => (
               <Link key={event.id} href={`/events/${event.id}`} className="block group">
-                <div className="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow duration-300 border border-gray-100">
+                <div className="card card-border bg-base-100 shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 h-full">
                   {event.poster_url && (
                     <div className="relative w-full h-48 overflow-hidden">
                       <Image
@@ -341,38 +351,38 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                       />
                     </div>
                   )}
-                  <div className="p-6">
-                    <h3 className="text-xl font-bold text-gray-800 mb-3 line-clamp-2 group-hover:text-green-600 transition-colors duration-200">
+                  <div className="card-body p-6">
+                    <h3 className="text-xl font-bold text-base-content mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-200">
                       {event.title}
                     </h3>
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-3">
+                    <p className="text-base-content/70 text-sm mb-4 line-clamp-3">
                       {event.description}
                     </p>
                     
                     <div className="space-y-3 mb-4">
-                      <div className="flex items-center text-sm text-gray-600">
-                        <CalendarIcon className="h-4 w-4 mr-2 text-green-500" />
+                      <div className="flex items-center text-sm text-base-content/70">
+                        <CalendarIcon className="h-4 w-4 mr-2 text-primary" />
                         {formatDate(event.date)}
                       </div>
-                      <div className="flex items-center text-sm text-gray-600">
-                        <MapPinIcon className="h-4 w-4 mr-2 text-blue-500" />
+                      <div className="flex items-center text-sm text-base-content/70">
+                        <MapPinIcon className="h-4 w-4 mr-2 text-info" />
                         {event.location}
                       </div>
-                      <div className="flex items-center text-sm text-gray-600">
-                        <TicketIcon className="h-4 w-4 mr-2 text-purple-500" />
+                      <div className="flex items-center text-sm text-base-content/70">
+                        <TicketIcon className="h-4 w-4 mr-2 text-secondary" />
                         {formatPrice(event.price)}
                       </div>
-                      <div className="flex items-center text-sm text-gray-600">
-                        <UserIcon className="h-4 w-4 mr-2 text-orange-500" />
+                      <div className="flex items-center text-sm text-base-content/70">
+                        <UserIcon className="h-4 w-4 mr-2 text-warning" />
                         {event.total_tickets} tickets available
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-center pt-4 border-t border-gray-100">
-                      <span className="text-2xl font-bold text-green-600">
+                    <div className="flex justify-between items-center pt-4 border-t border-base-300">
+                      <span className="text-2xl font-bold text-primary">
                         {formatPrice(event.price)}
                       </span>
-                      <span className="inline-flex items-center gap-2 rounded-xl bg-green-600 text-white px-4 py-2.5 font-semibold shadow-md group-hover:bg-green-700 transition-colors duration-200">
+                      <span className="btn btn-primary btn-sm gap-2 pointer-events-none">
                         Get tickets
                         <ArrowRightIcon className="h-4 w-4" aria-hidden />
                       </span>

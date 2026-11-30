@@ -33,11 +33,10 @@ export function useCopyToast(durationMs = 2800) {
 export default function CopyToast({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div
-      role="status"
-      className="fixed bottom-4 left-1/2 z-[100] -translate-x-1/2 rounded-xl bg-[#166534] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
-    >
-      {message}
+    <div className="toast toast-center z-[100] bottom-24 md:bottom-4" role="status">
+      <div className="alert alert-success shadow-lg">
+        <span>{message}</span>
+      </div>
     </div>
   );
 }

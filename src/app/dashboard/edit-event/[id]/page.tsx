@@ -222,10 +222,10 @@ export default function EditEvent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-base-200">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-200 border-t-green-500 mx-auto mb-4"></div>
-          <p className="text-lg text-gray-600 font-medium">Loading event...</p>
+          <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
+          <p className="mt-4 text-lg font-medium text-base-content/70">Loading event...</p>
         </div>
       </div>
     );
@@ -233,20 +233,22 @@ export default function EditEvent() {
 
   if (eventNotFound) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-base-200">
         <div className="text-center">
-          <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto">
-            <XCircleIcon className="h-16 w-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">Event Not Found</h2>
-            <p className="text-gray-600 mb-6">
-              The event you&apos;re looking for doesn&apos;t exist or you don&apos;t have permission to edit it.
-            </p>
-            <button
-              onClick={() => router.push('/dashboard')}
-              className="bg-green-500 text-white px-6 py-3 rounded-xl hover:bg-green-600 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105"
-            >
-              Back to Dashboard
-            </button>
+          <div className="card card-border bg-base-100 shadow-md mx-auto max-w-md">
+            <div className="card-body items-center text-center">
+              <XCircleIcon className="h-16 w-16 text-error" />
+              <h2 className="text-2xl font-bold text-base-content">Event Not Found</h2>
+              <p className="!grow-0 text-base-content/70">
+                The event you&apos;re looking for doesn&apos;t exist or you don&apos;t have permission to edit it.
+              </p>
+              <button
+                onClick={() => router.push('/dashboard')}
+                className="btn btn-primary"
+              >
+                Back to Dashboard
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -255,16 +257,18 @@ export default function EditEvent() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-base-200">
         <div className="text-center">
-          <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto">
-            <div className="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircleIcon className="h-10 w-10 text-green-500" />
-            </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">Event Updated Successfully!</h2>
-            <p className="text-gray-600 mb-6">Your event has been updated and is now live.</p>
-            <div className="animate-pulse">
-              <p className="text-sm text-gray-500">Redirecting to dashboard...</p>
+          <div className="card card-border bg-base-100 shadow-md mx-auto max-w-md">
+            <div className="card-body items-center text-center">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                <CheckCircleIcon className="h-10 w-10 text-primary" />
+              </div>
+              <h2 className="text-2xl font-bold text-base-content">Event Updated Successfully!</h2>
+              <p className="!grow-0 text-base-content/70">Your event has been updated and is now live.</p>
+              <div className="animate-pulse">
+                <p className="text-sm text-base-content/70">Redirecting to dashboard...</p>
+              </div>
             </div>
           </div>
         </div>
@@ -273,74 +277,66 @@ export default function EditEvent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
-      {/* Header Section */}
-      <section className="relative bg-gradient-to-br from-green-600 via-green-700 to-green-800 py-12 overflow-hidden">
-        {/* Animated background elements */}
+    <div className="min-h-screen bg-base-200">
+      <section className="relative overflow-hidden bg-primary py-12 text-primary-content">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-32 h-32 bg-white rounded-full animate-bounce"></div>
-          <div className="absolute top-20 right-20 w-24 h-24 bg-green-200 rounded-full animate-pulse"></div>
-          <div className="absolute bottom-10 left-1/4 w-20 h-20 bg-emerald-200 rounded-full animate-spin"></div>
-          <div className="absolute bottom-20 right-1/3 w-28 h-28 bg-teal-200 rounded-full animate-bounce"></div>
+          <div className="absolute top-10 left-10 h-32 w-32 animate-bounce rounded-full bg-primary-content"></div>
+          <div className="absolute top-20 right-20 h-24 w-24 animate-pulse rounded-full bg-primary-content"></div>
+          <div className="absolute bottom-10 left-1/4 h-20 w-20 animate-spin rounded-full bg-primary-content"></div>
+          <div className="absolute bottom-20 right-1/3 h-28 w-28 animate-bounce rounded-full bg-primary-content"></div>
         </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => router.push('/dashboard')}
-                className="bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-xl hover:bg-white/30 transition-all duration-200 font-semibold flex items-center gap-2 shadow-lg hover:shadow-xl transform hover:scale-105"
+                className="btn btn-ghost text-primary-content"
               >
                 <ArrowLeftIcon className="h-5 w-5" />
                 Back to Dashboard
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <SparklesIcon className="h-8 w-8 text-yellow-300" />
-              <span className="bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-semibold">
+              <SparklesIcon className="h-8 w-8 text-warning" />
+              <span className="badge badge-outline border-primary-content/40 text-primary-content">
                 Edit Event
               </span>
             </div>
           </div>
-          
-          <div className="text-center mt-8">
-            <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 leading-tight">
+
+          <div className="mt-8 text-center">
+            <h1 className="mb-4 text-5xl font-bold leading-tight text-primary-content md:text-6xl">
               Update Your
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-orange-300">
-                Event Details
-              </span>
+              <span className="block">Event Details</span>
             </h1>
-            <p className="text-xl text-white/90 max-w-2xl mx-auto">
+            <p className="mx-auto max-w-2xl text-xl text-primary-content/80">
               Make changes to your event and keep your attendees informed with the latest updates.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Form Section */}
       <section className="py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
-            {/* Form Header */}
-            <div className="bg-gradient-to-r from-green-500 to-green-600 px-8 py-6">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="card card-border bg-base-100 shadow-md">
+            <div className="bg-primary px-8 py-6 text-primary-content">
               <div className="flex items-center gap-3">
-                <div className="bg-white/20 backdrop-blur-sm w-12 h-12 rounded-xl flex items-center justify-center">
-                  <PencilIcon className="h-6 w-6 text-white" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-box bg-primary-content/20">
+                  <PencilIcon className="h-6 w-6 text-primary-content" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-white">Event Information</h2>
-                  <p className="text-white/90 text-sm">Update your event details below</p>
+                  <h2 className="text-2xl font-bold">Event Information</h2>
+                  <p className="text-sm text-primary-content/80">Update your event details below</p>
                 </div>
               </div>
             </div>
 
-            {/* Form Content */}
-            <div className="p-8">
+            <div className="card-body p-8">
               <form onSubmit={handleSubmit} className="space-y-8">
-                {/* Event Title */}
-                <div className="space-y-3">
-                  <label htmlFor="title" className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                    <DocumentTextIcon className="h-5 w-5 text-green-500" />
+                <fieldset className="fieldset">
+                  <label htmlFor="title" className="label text-base">
+                    <DocumentTextIcon className="h-5 w-5 text-primary" />
                     Event Title *
                   </label>
                   <input
@@ -349,16 +345,15 @@ export default function EditEvent() {
                     name="title"
                     value={formData.title}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-4 bg-gray-50 text-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg border border-gray-200 hover:border-green-300 transition-all duration-200"
+                    className="input w-full"
                     placeholder="Enter your event title"
                     required
                   />
-                </div>
+                </fieldset>
 
-                {/* Description */}
-                <div className="space-y-3">
-                  <label htmlFor="description" className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                    <DocumentTextIcon className="h-5 w-5 text-green-500" />
+                <fieldset className="fieldset">
+                  <label htmlFor="description" className="label text-base">
+                    <DocumentTextIcon className="h-5 w-5 text-primary" />
                     Event Description *
                   </label>
                   <textarea
@@ -367,17 +362,16 @@ export default function EditEvent() {
                     value={formData.description}
                     onChange={handleInputChange}
                     rows={4}
-                    className="w-full px-4 py-4 bg-gray-50 text-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg border border-gray-200 hover:border-green-300 transition-all duration-200 resize-none"
+                    className="textarea w-full resize-none"
                     placeholder="Describe your event in detail..."
                     required
                   />
-                </div>
+                </fieldset>
 
-                {/* Date and Time */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-3">
-                    <label htmlFor="date" className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                      <CalendarIcon className="h-5 w-5 text-green-500" />
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <fieldset className="fieldset">
+                    <label htmlFor="date" className="label text-base">
+                      <CalendarIcon className="h-5 w-5 text-primary" />
                       Event Date *
                     </label>
                     <input
@@ -386,13 +380,13 @@ export default function EditEvent() {
                       name="date"
                       value={formData.date}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-4 bg-gray-50 text-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg border border-gray-200 hover:border-green-300 transition-all duration-200"
+                      className="input w-full"
                       required
                     />
-                  </div>
-                  <div className="space-y-3">
-                    <label htmlFor="time" className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                      <ClockIcon className="h-5 w-5 text-green-500" />
+                  </fieldset>
+                  <fieldset className="fieldset">
+                    <label htmlFor="time" className="label text-base">
+                      <ClockIcon className="h-5 w-5 text-primary" />
                       Event Time *
                     </label>
                     <input
@@ -401,35 +395,33 @@ export default function EditEvent() {
                       name="time"
                       value={formData.time}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-4 bg-gray-50 text-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg border border-gray-200 hover:border-green-300 transition-all duration-200"
+                      className="input w-full"
                       required
                     />
-                  </div>
+                  </fieldset>
                 </div>
 
-                {/* Location */}
-                <div className="space-y-3">
-                                     <label htmlFor="location" className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                     <MapPinIcon className="h-5 w-5 text-green-500" />
-                     Venue/Location *
-                   </label>
+                <fieldset className="fieldset">
+                  <label htmlFor="location" className="label text-base">
+                    <MapPinIcon className="h-5 w-5 text-primary" />
+                    Venue/Location *
+                  </label>
                   <input
                     type="text"
                     id="location"
                     name="location"
                     value={formData.location}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-4 bg-gray-50 text-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg border border-gray-200 hover:border-green-300 transition-all duration-200"
+                    className="input w-full"
                     placeholder="Enter venue or location"
                     required
                   />
-                </div>
+                </fieldset>
 
-                {/* Ticket Price and Quantity */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-3">
-                    <label htmlFor="price" className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                      <CurrencyDollarIcon className="h-5 w-5 text-green-500" />
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <fieldset className="fieldset">
+                    <label htmlFor="price" className="label text-base">
+                      <CurrencyDollarIcon className="h-5 w-5 text-primary" />
                       Ticket Price (R) *
                     </label>
                     <input
@@ -440,14 +432,14 @@ export default function EditEvent() {
                       name="price"
                       value={formData.priceInput}
                       onChange={handlePriceInputChange}
-                      className="w-full px-4 py-4 bg-gray-50 text-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg border border-gray-200 hover:border-green-300 transition-all duration-200"
+                      className="input w-full"
                       placeholder="0 for free"
                       required
                     />
-                  </div>
-                  <div className="space-y-3">
-                    <label htmlFor="total_tickets" className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                      <UserGroupIcon className="h-5 w-5 text-green-500" />
+                  </fieldset>
+                  <fieldset className="fieldset">
+                    <label htmlFor="total_tickets" className="label text-base">
+                      <UserGroupIcon className="h-5 w-5 text-primary" />
                       Total Tickets *
                     </label>
                     <input
@@ -458,34 +450,30 @@ export default function EditEvent() {
                       name="total_tickets"
                       value={formData.totalTicketsInput}
                       onChange={handleTotalTicketsInputChange}
-                      className="w-full px-4 py-4 bg-gray-50 text-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:shadow-lg border border-gray-200 hover:border-green-300 transition-all duration-200"
+                      className="input w-full"
                       placeholder="100"
                       required
                     />
-                  </div>
+                  </fieldset>
                 </div>
 
-                {/* Error Message */}
                 {error && (
-                  <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                    <div className="flex items-center gap-3">
-                      <ExclamationTriangleIcon className="h-5 w-5 text-red-500 flex-shrink-0" />
-                      <p className="text-red-700 font-medium">{error}</p>
-                    </div>
+                  <div className="alert alert-soft alert-error">
+                    <ExclamationTriangleIcon className="h-5 w-5 shrink-0" />
+                    <span className="font-medium">{error}</span>
                   </div>
                 )}
 
-                {/* Submit Buttons */}
                 {!ownsEvent && (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-base-content/70">
                     You can manage scanner access for this event. Event details stay with the owner.
                   </p>
                 )}
-                <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-100">
+                <div className="flex flex-col gap-4 border-t border-base-300 pt-6 sm:flex-row">
                   <button
                     type="button"
                     onClick={() => router.push('/dashboard')}
-                    className="flex-1 bg-gray-100 text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-gray-200 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center gap-2"
+                    className="btn btn-ghost flex-1"
                   >
                     <XCircleIcon className="h-5 w-5" />
                     Cancel
@@ -493,11 +481,11 @@ export default function EditEvent() {
                   <button
                     type="submit"
                     disabled={submitting || !ownsEvent}
-                    className="flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-4 rounded-xl font-semibold hover:from-green-600 hover:to-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center gap-2"
+                    className="btn btn-primary flex-1"
                   >
                     {submitting ? (
                       <>
-                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                        <span className="loading loading-spinner loading-sm" aria-hidden />
                         Updating Event...
                       </>
                     ) : (

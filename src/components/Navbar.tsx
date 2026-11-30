@@ -14,9 +14,7 @@ import { LandingLink } from "@/components/landing/LandingLink";
 import { SELL_PATH } from "@/constants/landing";
 
 function mobileNavLinkClass(active: boolean) {
-  return `flex flex-col items-center justify-center gap-0.5 min-w-[4rem] px-1 py-2 rounded-xl text-center text-[11px] font-bold leading-tight touch-target ${
-    active ? "text-green-800 bg-green-50" : "text-gray-700 hover:text-green-800 hover:bg-green-50"
-  }`;
+  return active ? "dock-active text-secondary" : "text-base-content";
 }
 
 export default function Navbar() {
@@ -105,6 +103,16 @@ export default function Navbar() {
     return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (media.matches) setMenuOpen(false);
+    };
+    closeOnDesktop();
+    media.addEventListener("change", closeOnDesktop);
+    return () => media.removeEventListener("change", closeOnDesktop);
+  }, []);
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
   };
@@ -119,123 +127,155 @@ export default function Navbar() {
   const pricingHref = pathname === SELL_PATH ? "/sell#pricing" : "/#pricing";
 
   const linkClass = (active: boolean) =>
-    `rounded-full px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-green-50 hover:text-green-900 ${
-      active ? "bg-green-50 text-green-900" : ""
-    }`;
+    `font-semibold ${active ? "menu-focus bg-primary/10 text-secondary" : "text-base-content"}`;
+
+  const navLinks = (placement: "desktop" | "drawer") => (
+    <>
+      <li>
+        <Link href="/" className={linkClass(isHomeActive)} aria-current={isHomeActive ? "page" : undefined}>
+          Home
+        </Link>
+      </li>
+      <li>
+        <Link href="/events" className={linkClass(isEventsActive)} aria-current={isEventsActive ? "page" : undefined}>
+          Events
+        </Link>
+      </li>
+      <li>
+        <Link href={SELL_PATH} className={linkClass(isSellActive)} aria-current={isSellActive ? "page" : undefined}>
+          For organizers
+        </Link>
+      </li>
+      <li>
+        <Link href={pricingHref} className={linkClass(false)}>
+          Pricing
+        </Link>
+      </li>
+      {!loading && user ? (
+        <li>
+          <Link href="/dashboard" className={linkClass(isAccountActive)}>
+            Dashboard
+          </Link>
+        </li>
+      ) : (
+        <li>
+          <Link href="/login" className={linkClass(pathname === "/login")}>
+            Sign in
+          </Link>
+        </li>
+      )}
+      {!loading && user && (
+        <li>
+          <button type="button" onClick={handleSignOut} className="font-semibold text-base-content">
+            <ArrowRightOnRectangleIcon className="h-5 w-5" aria-hidden />
+            Sign out
+          </button>
+        </li>
+      )}
+      {placement === "drawer" && (
+        <li className="mt-2">
+          <LandingLink href={SELL_PATH} className="w-full">
+            Start selling — free to list
+          </LandingLink>
+        </li>
+      )}
+    </>
+  );
 
   return (
     <>
-      <header className="fixed top-0 left-0 z-50 w-full border-b border-green-950/10 bg-[#F7FBF8]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-4 md:h-20 md:px-6">
-          <Link href="/" className="flex shrink-0 items-center" aria-label="Tikiti home">
-            <Image
-              src="/tikiti-wordmark.png"
-              alt="tikiti."
-              width={110}
-              height={40}
-              className="h-10 w-auto"
-              priority
-            />
-          </Link>
+      <div className="drawer">
+        <input
+          id="primary-drawer"
+          type="checkbox"
+          className="drawer-toggle"
+          checked={menuOpen}
+          onChange={(event) => setMenuOpen(event.target.checked)}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+        <div className="drawer-content">
+          <header className="navbar fixed top-0 left-0 z-50 h-16 w-full border-b border-base-300 bg-base-200/95 px-0 backdrop-blur-md md:h-20">
+            <div className="mx-auto flex h-full w-full max-w-6xl items-center gap-4 px-4 md:px-6">
+              <div className="navbar-start w-auto gap-4">
+                <Link href="/" className="flex shrink-0 items-center" aria-label="Tikiti home">
+                  <Image
+                    src="/tikiti-wordmark.png"
+                    alt="tikiti."
+                    width={110}
+                    height={40}
+                    className="h-10 w-auto"
+                    priority
+                  />
+                </Link>
 
-          {!loading && user && ticketCount > 0 && (
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-1 rounded-lg bg-green-100 px-3 py-1.5 touch-target"
-              aria-label={`${ticketCount} tickets in dashboard`}
-            >
-              <TicketIcon className="h-4 w-4 text-green-700" />
-              <span className="text-sm font-semibold text-green-800">{ticketCount}</span>
-            </Link>
-          )}
+                {!loading && user && ticketCount > 0 && (
+                  <Link
+                    href="/dashboard"
+                    className="badge badge-primary badge-soft gap-1 touch-target"
+                    aria-label={`${ticketCount} tickets in dashboard`}
+                  >
+                    <TicketIcon className="h-4 w-4" />
+                    <span className="font-semibold">{ticketCount}</span>
+                  </Link>
+                )}
+              </div>
 
-          <button
-            type="button"
-            className="site-menu-button ml-auto inline-flex h-11 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 text-sm font-bold text-green-700 md:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="primary-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? "Close" : "Menu"}
-          </button>
+              <div className="navbar-end hidden w-auto md:flex">
+                <ul className="menu menu-horizontal items-center px-1">
+                  {navLinks("desktop")}
+                </ul>
+                <LandingLink href={SELL_PATH} className="ml-2">
+                  Start selling — free to list
+                </LandingLink>
+              </div>
 
-          <nav
-            id="primary-navigation"
-            aria-label="Primary"
-            className={
-              menuOpen
-                ? "absolute left-0 right-0 top-full z-50 flex flex-col gap-1 border-b border-gray-200 bg-white p-4 shadow-lg md:static md:ml-auto md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
-                : "hidden md:ml-auto md:flex md:flex-row md:items-center md:gap-1"
-            }
-          >
-            <Link href="/" className={linkClass(isHomeActive)} aria-current={isHomeActive ? "page" : undefined}>
-              Home
-            </Link>
-            <Link href="/events" className={linkClass(isEventsActive)} aria-current={isEventsActive ? "page" : undefined}>
-              Events
-            </Link>
-            <Link href={SELL_PATH} className={linkClass(isSellActive)} aria-current={isSellActive ? "page" : undefined}>
-              For organizers
-            </Link>
-            <Link href={pricingHref} className={linkClass(false)}>
-              Pricing
-            </Link>
-            {!loading && user ? (
-              <Link href="/dashboard" className={linkClass(isAccountActive)}>
-                Dashboard
-              </Link>
-            ) : (
-              <Link href="/login" className={linkClass(pathname === "/login")}>
-                Sign in
-              </Link>
-            )}
-            {!loading && user && (
               <button
                 type="button"
-                onClick={handleSignOut}
-                className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-green-50 hover:text-green-900"
+                className="btn btn-outline site-menu-button text-green-700 drawer-button ml-auto md:hidden"
+                aria-expanded={menuOpen}
+                aria-controls="primary-navigation"
+                onClick={() => setMenuOpen((open) => !open)}
               >
-                <ArrowRightOnRectangleIcon className="h-5 w-5" aria-hidden />
-                Sign out
+                {menuOpen ? "Close" : "Menu"}
               </button>
-            )}
-            <LandingLink href={SELL_PATH} className="mt-2 md:mt-0 md:ml-2">
-              Start selling — free to list
-            </LandingLink>
-          </nav>
+            </div>
+          </header>
         </div>
-      </header>
+        <div className="drawer-side z-[60]">
+          <label htmlFor="primary-drawer" aria-label="Close menu" className="drawer-overlay" />
+          <ul id="primary-navigation" aria-label="Primary" className="menu min-h-full w-80 bg-base-100 p-4 text-base-content">
+            {navLinks("drawer")}
+          </ul>
+        </div>
+      </div>
 
       <nav
-        className="mobile-bottom-nav fixed bottom-0 left-0 z-50 w-full border-t border-gray-200 bg-white md:hidden"
+        className="dock dock-md mobile-bottom-nav z-50 md:hidden"
         aria-label="Mobile"
       >
-        <div className="mx-auto grid h-16 max-w-lg grid-cols-4 items-center gap-1 px-2">
-          <Link href="/" className={mobileNavLinkClass(isHomeActive)}>
-            Home
+        <Link href="/" className={mobileNavLinkClass(isHomeActive)} aria-current={isHomeActive ? "page" : undefined}>
+          <span className="dock-label">Home</span>
+        </Link>
+        <Link href="/events" className={mobileNavLinkClass(isEventsActive)} aria-current={isEventsActive ? "page" : undefined}>
+          <span className="dock-label">Events</span>
+        </Link>
+        <Link
+          href={SELL_PATH}
+          className={`bg-primary font-bold text-primary-content ${isSellActive ? "dock-active" : ""}`}
+          aria-current={isSellActive ? "page" : undefined}
+        >
+          <span className="dock-label">Sell — free to list</span>
+        </Link>
+        {!loading && user ? (
+          <Link href="/dashboard" className={mobileNavLinkClass(isAccountActive)} aria-current={isAccountActive ? "page" : undefined}>
+            <span className="dock-label">You</span>
           </Link>
-          <Link href="/events" className={mobileNavLinkClass(isEventsActive)}>
-            Events
+        ) : (
+          <Link href="/login" className={mobileNavLinkClass(pathname === "/login")} aria-current={pathname === "/login" ? "page" : undefined}>
+            <span className="dock-label">Sign in</span>
           </Link>
-          <Link
-            href={SELL_PATH}
-            className={`flex h-full items-center justify-center rounded-xl px-2 text-center text-[11px] font-bold leading-tight text-white ${
-              isSellActive ? "bg-green-700" : "bg-green-600"
-            }`}
-            aria-current={isSellActive ? "page" : undefined}
-          >
-            Sell — free to list
-          </Link>
-          {!loading && user ? (
-            <Link href="/dashboard" className={mobileNavLinkClass(isAccountActive)}>
-              You
-            </Link>
-          ) : (
-            <Link href="/login" className={mobileNavLinkClass(pathname === "/login")}>
-              Sign in
-            </Link>
-          )}
-        </div>
+        )}
       </nav>
     </>
   );
