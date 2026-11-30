@@ -9,13 +9,11 @@
 -- and does not change existing RLS policies.
 --
 -- Table-level GRANT SELECT to anon and authenticated (see
--- 20260915_public_rls_policies.sql) covers columns added later. The contact
--- number is therefore readable by anon through the Data API even when
--- show_contact_phone is false, until column privileges are revoked. The app
--- does not select the column from the browser and only renders it when the
--- organiser opted in. Apply the commented revoke at the bottom only after this
--- release is deployed, because SELECT * fails for a role that cannot read one
--- of the columns.
+-- 20260915_public_rls_policies.sql) covers columns added later, so this
+-- column is readable through the Data API until
+-- 20261130183000_events_public_column_select.sql replaces that table grant
+-- with an explicit column list. A column-level REVOKE does not hide it
+-- while the table-level SELECT remains.
 
 alter table public.events
   add column if not exists organizer_contact_phone text;
@@ -105,12 +103,3 @@ $$;
 
 create index if not exists idx_events_category
   on public.events (category);
-
--- Proposed follow-up, not executed. Run only after this app release is deployed
--- and no client still uses select * on public.events. service_role keeps access
--- through its existing table grant, so the event page can still read the number
--- on the server and pass it through only when show_contact_phone is true.
---
--- revoke select (organizer_contact_phone) on table public.events from public;
--- revoke select (organizer_contact_phone) on table public.events from anon;
--- revoke select (organizer_contact_phone) on table public.events from authenticated;

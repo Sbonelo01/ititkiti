@@ -1,13 +1,35 @@
 /**
- * Columns the browser may select from public.events.
- * organizer_contact_phone is intentionally absent. The public page receives
- * that number only from the server when show_contact_phone is true.
- * category is included when the column exists; callers fall back without it
- * so the catalog still loads before the migration is applied.
+ * Columns anon and authenticated may read after
+ * supabase/migrations/20261130183000_events_public_column_select.sql.
+ * organizer_contact_phone is omitted on purpose. Owners read it through
+ * GET /api/events/[eventId], which uses the service role.
+ *
+ * A new public.events column is invisible to the browser until it is added
+ * here and to that migration's GRANT list.
  */
+export const PUBLIC_EVENT_SELECT_COLUMNS = [
+  "id",
+  "title",
+  "description",
+  "date",
+  "location",
+  "price",
+  "total_tickets",
+  "organizer_id",
+  "poster_url",
+  "created_at",
+  "category",
+  "show_contact_phone",
+] as const;
 
-export const CATALOG_EVENT_COLUMNS =
-  "id, title, description, date, location, price, total_tickets, organizer_id, poster_url, created_at, category";
+/**
+ * Columns the browser catalog selects.
+ * category is included when the column exists; callers fall back without it
+ * so the catalog still loads before that column is present.
+ */
+export const CATALOG_EVENT_COLUMNS = PUBLIC_EVENT_SELECT_COLUMNS.filter(
+  (column) => column !== "show_contact_phone"
+).join(", ");
 
 export const CATALOG_EVENT_COLUMNS_WITHOUT_CATEGORY =
   "id, title, description, date, location, price, total_tickets, organizer_id, poster_url, created_at";

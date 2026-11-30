@@ -35,10 +35,8 @@ describe("event category and contact phone migration", () => {
     }
   });
 
-  it("does not revoke column access in the executable SQL", () => {
+  it("does not change table privileges", () => {
     expect(SQL.toLowerCase()).not.toContain("revoke");
-    expect(MIGRATION).toContain(
-      "revoke select (organizer_contact_phone) on table public.events from anon"
-    );
+    expect(SQL.toLowerCase()).not.toContain("grant ");
   });
 });
