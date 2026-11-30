@@ -180,33 +180,26 @@ body {
   outline-color: #fff;
 }
 
-/* Photo edges fade into whatever is behind them. The top stays fully clear
-   a little longer than the side fade so bright specks in the photo don't
-   read as a halo. */
+/* Photo edges fade into whatever is behind them. The top stays clear for
+   --fade-top, then eases in over --fy so the ramp matches the side fade. */
 .photo-fade {
   --fx: 18%;
   --fy: 12%;
-  --fade-top: 10%;
+  --fade-top: 3%;
   -webkit-mask-image:
     linear-gradient(to right, transparent 0, rgb(0 0 0 / .06) calc(var(--fx) * .25), rgb(0 0 0 / .22) calc(var(--fx) * .5), rgb(0 0 0 / .5) calc(var(--fx) * .7), rgb(0 0 0 / .8) calc(var(--fx) * .85), #000 var(--fx), #000 calc(100% - var(--fx)), rgb(0 0 0 / .8) calc(100% - var(--fx) * .85), rgb(0 0 0 / .5) calc(100% - var(--fx) * .7), rgb(0 0 0 / .22) calc(100% - var(--fx) * .5), rgb(0 0 0 / .06) calc(100% - var(--fx) * .25), transparent 100%),
-    linear-gradient(to bottom, transparent 0, transparent var(--fade-top), rgb(0 0 0 / .06) calc(var(--fade-top) + 4%), rgb(0 0 0 / .22) calc(var(--fade-top) + 9%), rgb(0 0 0 / .5) calc(var(--fade-top) + 14%), rgb(0 0 0 / .8) calc(var(--fade-top) + 19%), #000 calc(var(--fade-top) + 24%), #000 calc(100% - var(--fy)), rgb(0 0 0 / .3) calc(100% - var(--fy) * .4), transparent 100%);
+    linear-gradient(to bottom, transparent 0, transparent var(--fade-top), rgb(0 0 0 / .06) calc(var(--fade-top) + var(--fy) * .17), rgb(0 0 0 / .22) calc(var(--fade-top) + var(--fy) * .37), rgb(0 0 0 / .5) calc(var(--fade-top) + var(--fy) * .58), rgb(0 0 0 / .8) calc(var(--fade-top) + var(--fy) * .79), #000 calc(var(--fade-top) + var(--fy)), #000 calc(100% - var(--fy)), rgb(0 0 0 / .3) calc(100% - var(--fy) * .4), transparent 100%);
   mask-image:
     linear-gradient(to right, transparent 0, rgb(0 0 0 / .06) calc(var(--fx) * .25), rgb(0 0 0 / .22) calc(var(--fx) * .5), rgb(0 0 0 / .5) calc(var(--fx) * .7), rgb(0 0 0 / .8) calc(var(--fx) * .85), #000 var(--fx), #000 calc(100% - var(--fx)), rgb(0 0 0 / .8) calc(100% - var(--fx) * .85), rgb(0 0 0 / .5) calc(100% - var(--fx) * .7), rgb(0 0 0 / .22) calc(100% - var(--fx) * .5), rgb(0 0 0 / .06) calc(100% - var(--fx) * .25), transparent 100%),
-    linear-gradient(to bottom, transparent 0, transparent var(--fade-top), rgb(0 0 0 / .06) calc(var(--fade-top) + 4%), rgb(0 0 0 / .22) calc(var(--fade-top) + 9%), rgb(0 0 0 / .5) calc(var(--fade-top) + 14%), rgb(0 0 0 / .8) calc(var(--fade-top) + 19%), #000 calc(var(--fade-top) + 24%), #000 calc(100% - var(--fy)), rgb(0 0 0 / .3) calc(100% - var(--fy) * .4), transparent 100%);
+    linear-gradient(to bottom, transparent 0, transparent var(--fade-top), rgb(0 0 0 / .06) calc(var(--fade-top) + var(--fy) * .17), rgb(0 0 0 / .22) calc(var(--fade-top) + var(--fy) * .37), rgb(0 0 0 / .5) calc(var(--fade-top) + var(--fy) * .58), rgb(0 0 0 / .8) calc(var(--fade-top) + var(--fy) * .79), #000 calc(var(--fade-top) + var(--fy)), #000 calc(100% - var(--fy)), rgb(0 0 0 / .3) calc(100% - var(--fy) * .4), transparent 100%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
-}
-
-@media (max-width: 1023px) {
-  .photo-fade {
-    --fade-top: 6%;
-  }
 }
 
 .photo-fade--deep {
   --fx: 20%;
   --fy: 18%;
-  --fade-top: 12%;
+  --fade-top: 6%;
 }
 
 .prose-tikiti h2 {
