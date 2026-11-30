@@ -9,7 +9,7 @@ export function scanDeniedBody(hasEvent: boolean): string {
   if (hasEvent) {
     return "Ask the organiser to add this exact email under Door team for this event, or sign in with the email they added. Google or password both work once the email matches.";
   }
-  return "Ask the organiser to add this exact email under Door team. It isn't on any event yet, or sign in with the email they added. Google or password both work once the email matches.";
+  return "This email isn't on any event's door team yet. Ask the organiser to add it under Door team, or sign in with the email they added. Google or password both work once the email matches.";
 }
 
 export function scanDeniedSignedInAs(email: string): string {

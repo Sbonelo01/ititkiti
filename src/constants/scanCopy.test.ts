@@ -17,11 +17,11 @@ describe("scan copy", () => {
     expect(scanDeniedSignedInAs("thandi.m@gmail.com")).toBe("Signed in as thandi.m@gmail.com");
   });
 
-  it("says this event when a scan is for one event, and any event yet otherwise", () => {
+  it("says this event when a scan is for one event, and any event's door team otherwise", () => {
     expect(scanDeniedBody(true)).toContain("for this event");
-    expect(scanDeniedBody(true)).not.toContain("any event yet");
-    expect(scanDeniedBody(false)).toContain("any event yet");
-    expect(scanDeniedBody(false)).toContain("Door team");
-    expect(scanDeniedBody(false)).not.toContain("scan.tikiti.fun");
+    expect(scanDeniedBody(true)).not.toContain("any event's door team");
+    expect(scanDeniedBody(false)).toBe(
+      "This email isn't on any event's door team yet. Ask the organiser to add it under Door team, or sign in with the email they added. Google or password both work once the email matches."
+    );
   });
 });

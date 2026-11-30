@@ -51,14 +51,6 @@ const STEPS = [
 export default function HomePageClient({ initialEvents = [] }: { initialEvents?: Event[] }) {
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [loading, setLoading] = useState(initialEvents.length === 0);
-  const [showFadeFallback, setShowFadeFallback] = useState(false);
-
-  useEffect(() => {
-    const supportsMask =
-      CSS.supports("mask-composite", "intersect") ||
-      CSS.supports("-webkit-mask-composite", "source-in");
-    setShowFadeFallback(!supportsMask);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -127,7 +119,7 @@ export default function HomePageClient({ initialEvents = [] }: { initialEvents?:
           </div>
 
           <figure className="relative -mx-4 sm:mx-auto sm:max-w-xl lg:mx-0 lg:max-w-none">
-            <picture className="photo-fade-live">
+            <picture>
               <source
                 media="(min-width: 1024px)"
                 type="image/webp"
@@ -156,25 +148,6 @@ export default function HomePageClient({ initialEvents = [] }: { initialEvents?:
                 className="photo-fade aspect-[4/3] w-full object-cover lg:aspect-[4/5]"
               />
             </picture>
-            {showFadeFallback ? (
-              <picture className="photo-fade-fallback">
-                <source
-                  media="(min-width: 1024px)"
-                  type="image/webp"
-                  srcSet="/marketing/home-hero-door-scan-faded-800w.webp 800w, /marketing/home-hero-door-scan-faded-1200w.webp 1200w"
-                  sizes="(min-width: 1024px) 500px, 100vw"
-                />
-                <img
-                  src="/marketing/home-hero-door-scan-mobile-faded-800w.webp"
-                  alt="A guest holds up a phone showing a QR ticket while door staff scan it with another phone at a night event"
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/3] w-full object-cover lg:aspect-[4/5]"
-                />
-              </picture>
-            ) : null}
             <span className="absolute left-[9%] top-[14%] inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-secondary shadow-lg shadow-black/20 ring-1 ring-black/5">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-cta text-white">
                 <CheckIcon className="h-3.5 w-3.5" aria-hidden />

@@ -184,8 +184,8 @@ body {
    a little longer than the side fade so bright specks in the photo don't
    read as a halo. */
 .photo-fade {
-  --fx: 30%;
-  --fy: 22%;
+  --fx: 18%;
+  --fy: 12%;
   --fade-top: 10%;
   -webkit-mask-image:
     linear-gradient(to right, transparent 0, rgb(0 0 0 / .06) calc(var(--fx) * .25), rgb(0 0 0 / .22) calc(var(--fx) * .5), rgb(0 0 0 / .5) calc(var(--fx) * .7), rgb(0 0 0 / .8) calc(var(--fx) * .85), #000 var(--fx), #000 calc(100% - var(--fx)), rgb(0 0 0 / .8) calc(100% - var(--fx) * .85), rgb(0 0 0 / .5) calc(100% - var(--fx) * .7), rgb(0 0 0 / .22) calc(100% - var(--fx) * .5), rgb(0 0 0 / .06) calc(100% - var(--fx) * .25), transparent 100%),
@@ -204,22 +204,9 @@ body {
 }
 
 .photo-fade--deep {
-  --fx: 32%;
-  --fy: 30%;
+  --fx: 20%;
+  --fy: 18%;
   --fade-top: 12%;
-}
-
-.photo-fade-fallback {
-  display: none;
-}
-
-@supports not ((-webkit-mask-composite: source-in) or (mask-composite: intersect)) {
-  .photo-fade-live {
-    display: none !important;
-  }
-  .photo-fade-fallback {
-    display: block;
-  }
 }
 
 .prose-tikiti h2 {

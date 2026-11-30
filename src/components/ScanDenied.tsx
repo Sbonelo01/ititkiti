@@ -29,8 +29,9 @@ export default function ScanDenied({ email, hasEvent, onUseDifferentEmail }: Sca
         />
         <h1 className="text-2xl font-bold">{SCAN_DENIED_TITLE}</h1>
         {email ? (
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm ring-1 ring-white/15">
-            Signed in as <b>{email}</b>
+          <p className="mt-3 rounded-2xl bg-white/10 px-3 py-2 text-sm ring-1 ring-white/15">
+            Signed in as
+            <b className="mt-1 block break-all">{email}</b>
           </p>
         ) : null}
         <p className="mt-4 text-white/80">

@@ -19,7 +19,8 @@ describe("ScanDenied", () => {
     );
 
     expect(screen.getByRole("heading", { name: "This email isn't on the door team" })).toBeTruthy();
-    expect(screen.getByText("thandi.m@gmail.com")).toBeTruthy();
+    const email = screen.getByText("thandi.m@gmail.com");
+    expect(email.className).toContain("break-all");
     expect(screen.getByText(/for this event/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Use a different email" }));
     expect(onUseDifferentEmail).toHaveBeenCalledTimes(1);
@@ -29,6 +30,6 @@ describe("ScanDenied", () => {
 
   it("says the email is not on any event when the scan has no event", () => {
     render(<ScanDenied email="guest@example.com" hasEvent={false} onUseDifferentEmail={() => undefined} />);
-    expect(screen.getByText(/any event yet/)).toBeTruthy();
+    expect(screen.getByText(/any event's door team yet/)).toBeTruthy();
   });
 });

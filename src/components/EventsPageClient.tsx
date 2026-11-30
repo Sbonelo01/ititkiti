@@ -186,7 +186,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
             </p>
           </div>
           <div className="relative hidden min-h-[18rem] lg:block" aria-hidden>
-            <picture className="photo-fade-live">
+            <picture>
               <source type="image/webp" srcSet="/marketing/events-hero-arrivals-480w.webp 480w, /marketing/events-hero-arrivals-800w.webp 800w" sizes="320px" />
               <img
                 src="/marketing/events-hero-arrivals-800w.jpg"
@@ -198,7 +198,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                 className="photo-fade photo-fade--deep absolute right-0 top-0 h-full w-[78%] object-cover"
               />
             </picture>
-            <picture className="photo-fade-live">
+            <picture>
               <source type="image/webp" srcSet="/marketing/events-hero-community-480w.webp 480w, /marketing/events-hero-community-800w.webp 800w" sizes="216px" />
               <img
                 src="/marketing/events-hero-community-800w.jpg"

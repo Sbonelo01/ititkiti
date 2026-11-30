@@ -10,7 +10,7 @@ type InfoPageLayoutProps = {
 
 export function InfoPageLayout({ eyebrow, title, lede, updated, children }: InfoPageLayoutProps) {
   return (
-    <div className="bg-mint">
+    <div className="bg-base-200">
       <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
         {eyebrow ? (
           <p className="text-sm font-bold uppercase tracking-wide text-cta">{eyebrow}</p>
