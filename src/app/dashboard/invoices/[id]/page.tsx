@@ -97,39 +97,46 @@ export default function InvoiceDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F0FDF4] pb-24 md:pb-8 print:bg-white print:pb-0">
+    <div className="min-h-screen bg-base-200 pb-24 md:pb-8 print:bg-white print:pb-0">
       <div className="max-w-6xl mx-auto px-4 py-6 print:max-w-none print:px-0 print:py-0">
         <Link
           href="/dashboard/invoices"
-          className="inline-flex items-center gap-1 text-[#15803D] font-medium text-sm mb-6 print:hidden"
+          className="inline-flex items-center gap-1 text-primary font-medium text-sm mb-6 print:hidden"
         >
           <ArrowLeftIcon className="h-4 w-4" aria-hidden />
           {ORGANIZER_COPY.invoice.listTitle}
         </Link>
-        {loading && <p className="text-gray-600">Loading invoice…</p>}
+        {loading && (
+          <p className="flex items-center gap-2 text-base-content/70">
+            <span className="loading loading-spinner loading-sm" aria-hidden />
+            Loading invoice…
+          </p>
+        )}
         {error && !invoice && (
-          <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 text-sm">{error}</div>
+          <div className="alert alert-soft alert-error">{error}</div>
         )}
         {invoice && (
-          <div className="rounded-2xl overflow-hidden border border-[#22C55E]/20 shadow-lg min-h-[70vh]">
-            <InvoiceSettlementWorkspace
-              ui={ui}
-              invoice={invoice}
-              summary={{
-                faceValue: Number(invoice.ticket_revenue) || 0,
-                ticketsSold: invoice.ticket_count,
-                buyerFees: Number(invoice.service_fee_total) || 0,
-              }}
-              profile={sellerToProfile(invoice.seller, profile)}
-              generating={false}
-              submitting={submitting}
-              error={error}
-              submittedJustNow={submittedJustNow}
-              onGenerate={() => undefined}
-              onSubmit={handleSubmit}
-              onBack={() => router.push("/dashboard/invoices")}
-              showGenerate={false}
-            />
+          <div className="card card-border bg-base-100 shadow-md overflow-hidden min-h-[70vh] print:shadow-none">
+            <div className="card-body min-h-[70vh] gap-0 p-0 [&_p]:grow-0">
+              <InvoiceSettlementWorkspace
+                ui={ui}
+                invoice={invoice}
+                summary={{
+                  faceValue: Number(invoice.ticket_revenue) || 0,
+                  ticketsSold: invoice.ticket_count,
+                  buyerFees: Number(invoice.service_fee_total) || 0,
+                }}
+                profile={sellerToProfile(invoice.seller, profile)}
+                generating={false}
+                submitting={submitting}
+                error={error}
+                submittedJustNow={submittedJustNow}
+                onGenerate={() => undefined}
+                onSubmit={handleSubmit}
+                onBack={() => router.push("/dashboard/invoices")}
+                showGenerate={false}
+              />
+            </div>
           </div>
         )}
       </div>

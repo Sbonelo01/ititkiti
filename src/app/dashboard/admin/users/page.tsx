@@ -106,10 +106,12 @@ export default function SuperAdminUsersPage() {
   if (authorized === false) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">Unauthorized</h2>
-          <p className="text-gray-600 mb-4">You do not have permission to view this page.</p>
-          <p className="text-gray-500 text-sm">Redirecting to dashboard...</p>
+        <div className="card card-border bg-base-100 shadow-md">
+          <div className="card-body text-center [&_p]:grow-0">
+            <h2 className="text-2xl font-bold text-base-content mb-4">Unauthorized</h2>
+            <p className="text-base-content/70 mb-4">You do not have permission to view this page.</p>
+            <p className="text-base-content/70 text-sm">Redirecting to dashboard...</p>
+          </div>
         </div>
       </div>
     );
@@ -120,18 +122,18 @@ export default function SuperAdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white pb-24 md:pb-8">
-      <div className="bg-gray-900 text-white px-4 py-8">
+    <div className="min-h-screen bg-base-200 pb-24 md:pb-8">
+      <div className="bg-neutral text-neutral-content px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <Link
             href="/dashboard/admin"
-            className="inline-flex items-center gap-1 text-gray-300 hover:text-white text-sm mb-4"
+            className="inline-flex items-center gap-1 text-neutral-content/70 hover:text-neutral-content text-sm mb-4"
           >
             <ArrowLeftIcon className="h-4 w-4" aria-hidden />
             Admin
           </Link>
           <h1 className="text-2xl font-bold">Users &amp; staff</h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-neutral-content/70 text-sm mt-1">
             Search an existing account by email, then set organizer, staff, or admin.
           </p>
         </div>
@@ -141,101 +143,105 @@ export default function SuperAdminUsersPage() {
         {toast && (
           <div
             role={toast.tone === "error" ? "alert" : "status"}
-            className={`mb-6 rounded-xl px-4 py-3 text-sm font-semibold ${
-              toast.tone === "success"
-                ? "bg-green-50 text-green-800 border border-green-200"
-                : "bg-red-50 text-red-700 border border-red-200"
+            className={`alert alert-soft mb-6 ${
+              toast.tone === "success" ? "alert-success" : "alert-error"
             }`}
           >
             {toast.message}
           </div>
         )}
 
-        <form
-          onSubmit={handleSearch}
-          className="bg-white rounded-2xl shadow border border-gray-100 p-5 mb-8 flex flex-col sm:flex-row gap-3"
-        >
-          <label className="sr-only" htmlFor="admin-user-email">
-            Email
-          </label>
-          <input
-            id="admin-user-email"
-            type="email"
-            required
-            value={emailQuery}
-            onChange={(e) => setEmailQuery(e.target.value)}
-            placeholder="user@example.com"
-            className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-gray-800 text-white px-5 py-3 rounded-xl font-semibold hover:bg-gray-900 disabled:opacity-50"
-          >
-            {loading ? "Searching…" : "Search"}
-          </button>
-          <button
-            type="button"
-            disabled={addingStaff || !emailQuery.trim()}
-            onClick={handleAddStaff}
-            className="bg-green-600 text-white px-5 py-3 rounded-xl font-semibold hover:bg-green-700 disabled:opacity-50"
-          >
-            {addingStaff ? "Adding…" : "Add as staff"}
-          </button>
+        <form onSubmit={handleSearch} className="card card-border bg-base-100 shadow-md mb-8">
+          <div className="card-body flex flex-col sm:flex-row gap-3">
+            <label className="label sr-only" htmlFor="admin-user-email">
+              Email
+            </label>
+            <input
+              id="admin-user-email"
+              type="email"
+              required
+              value={emailQuery}
+              onChange={(e) => setEmailQuery(e.target.value)}
+              placeholder="user@example.com"
+              className="input w-full flex-1"
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-neutral"
+            >
+              {loading && <span className="loading loading-spinner loading-xs" aria-hidden />}
+              {loading ? "Searching…" : "Search"}
+            </button>
+            <button
+              type="button"
+              disabled={addingStaff || !emailQuery.trim()}
+              onClick={handleAddStaff}
+              className="btn btn-primary"
+            >
+              {addingStaff && <span className="loading loading-spinner loading-xs" aria-hidden />}
+              {addingStaff ? "Adding…" : "Add as staff"}
+            </button>
+          </div>
         </form>
 
         {!loading && users.length === 0 && (
-          <p className="text-gray-600 text-sm">Search for a signed-up user to change their role.</p>
+          <p className="text-base-content/70 text-sm">Search for a signed-up user to change their role.</p>
         )}
 
         {users.length > 0 && (
-          <div className="overflow-x-auto bg-white rounded-xl shadow border border-gray-100">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-500">
-                <tr>
-                  <th className="p-3 font-semibold">Email</th>
-                  <th className="p-3 font-semibold">Current role</th>
-                  <th className="p-3 font-semibold">Set role</th>
-                  <th className="p-3 font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user) => (
-                  <tr key={user.id} className="border-t border-gray-100">
-                    <td className="p-3 font-medium text-gray-800">{user.email}</td>
-                    <td className="p-3">{ROLE_LABELS[user.role]}</td>
-                    <td className="p-3">
-                      <select
-                        value={draftRoles[user.id] ?? user.role}
-                        onChange={(e) =>
-                          setDraftRoles((prev) => ({
-                            ...prev,
-                            [user.id]: e.target.value as AssignableRole,
-                          }))
-                        }
-                        className="rounded-lg border border-gray-200 px-3 py-2 text-sm"
-                      >
-                        {ASSIGNABLE_ROLES.map((role) => (
-                          <option key={role} value={role}>
-                            {ROLE_LABELS[role]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="p-3">
-                      <button
-                        type="button"
-                        disabled={savingId === user.id}
-                        onClick={() => handleSave(user)}
-                        className="text-sm font-semibold text-green-700 hover:underline disabled:opacity-50"
-                      >
-                        {savingId === user.id ? "Saving…" : "Save"}
-                      </button>
-                    </td>
+          <div className="card card-border bg-base-100 shadow-md">
+            <div className="overflow-x-auto">
+              <table className="table table-zebra">
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Current role</th>
+                    <th>Set role</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {users.map((user) => (
+                    <tr key={user.id}>
+                      <td className="font-medium text-base-content">{user.email}</td>
+                      <td>{ROLE_LABELS[user.role]}</td>
+                      <td>
+                        <select
+                          value={draftRoles[user.id] ?? user.role}
+                          onChange={(e) =>
+                            setDraftRoles((prev) => ({
+                              ...prev,
+                              [user.id]: e.target.value as AssignableRole,
+                            }))
+                          }
+                          className="select w-full"
+                        >
+                          {ASSIGNABLE_ROLES.map((role) => (
+                            <option key={role} value={role}>
+                              {ROLE_LABELS[role]}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          disabled={savingId === user.id}
+                          onClick={() => handleSave(user)}
+                          className="btn btn-ghost btn-sm text-primary"
+                        >
+                          {savingId === user.id && (
+                            <span className="loading loading-spinner loading-xs" aria-hidden />
+                          )}
+                          {savingId === user.id ? "Saving…" : "Save"}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

@@ -49,6 +49,21 @@ function scheduleLabel(status: ScheduleStatus): string {
   }
 }
 
+function scheduleBadgeClass(status: ScheduleStatus): string {
+  switch (status) {
+    case "upcoming":
+      return "badge badge-success badge-soft";
+    case "past":
+      return "badge badge-ghost";
+    case "date_unavailable":
+      return "badge badge-warning badge-soft";
+    default: {
+      const unexpected: never = status;
+      return unexpected;
+    }
+  }
+}
+
 function moneyText(status: SalesMoneyStatus, amount: number | null): string {
   switch (status) {
     case "no_sales":
@@ -86,23 +101,24 @@ function MoneyTrio({ figures }: { figures: EventSalesFigures }) {
     ["Collected from buyers", figures.collectedZar],
   ] as const;
   return (
-    <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+    <div className="stats stats-vertical sm:stats-horizontal w-full">
       {rows.map(([label, amount]) => (
-        <div key={label}>
-          <dt className="text-xs font-medium text-gray-500">{label}</dt>
-          <dd className="text-sm font-semibold tabular-nums text-gray-900">
-            {moneyText(figures.moneyStatus, amount)}
-          </dd>
+        <div className="stat" key={label}>
+          <div className="stat-title">{label}</div>
+          <div className="stat-value text-lg tabular-nums">{moneyText(figures.moneyStatus, amount)}</div>
+          {label === "Face value" && (
+            <div className="stat-desc whitespace-normal">{moneyCaption(figures.moneyStatus)}</div>
+          )}
         </div>
       ))}
-    </dl>
+    </div>
   );
 }
 
 function VerifiedSubset({ figures }: { figures: EventSalesFigures }) {
   if (figures.moneyStatus !== "incomplete" || figures.verifiedOrders === 0) return null;
   return (
-    <p className="mt-2 text-xs text-amber-800">
+    <p className="mt-2 text-xs text-warning">
       Verified snapshot subset, not the full total: face {formatZarCents(figures.verifiedFaceValueZar)},
       buyer fee {formatZarCents(figures.verifiedPlatformFeeZar)}, collected{" "}
       {formatZarCents(figures.verifiedCollectedZar)}. Covers {figures.verifiedTickets} of{" "}
@@ -113,19 +129,19 @@ function VerifiedSubset({ figures }: { figures: EventSalesFigures }) {
 
 function TicketTypeList({ types }: { types: PublicEventSalesRow["ticketTypes"] }) {
   return (
-    <div className="mt-3 rounded-xl bg-gray-50 p-3">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Listed ticket types</h3>
-      <p className="mt-1 text-xs text-gray-500">
+    <div className="mt-3 rounded-box bg-base-200 p-3">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-base-content/70">Listed ticket types</h3>
+      <p className="mt-1 text-xs text-base-content/70">
         Current catalog inventory. A list price here is not money collected.
       </p>
       {types.length === 0 ? (
-        <p className="mt-2 text-sm text-gray-700">No ticket types are stored for this event.</p>
+        <p className="mt-2 text-sm text-base-content">No ticket types are stored for this event.</p>
       ) : (
         <ul className="mt-2 space-y-2">
           {types.map((ticketType) => (
-            <li key={ticketType.id} className="text-sm text-gray-800">
+            <li key={ticketType.id} className="text-sm text-base-content">
               <span className="font-semibold">{ticketType.name}</span>
-              <span className="mt-0.5 block text-xs text-gray-600">
+              <span className="mt-0.5 block text-xs text-base-content/70">
                 {ticketType.listPriceZar === null
                   ? "List price not stored"
                   : ticketType.listPriceZar === 0
@@ -147,55 +163,56 @@ function TicketTypeList({ types }: { types: PublicEventSalesRow["ticketTypes"] }
 function EventCard({ event }: { event: PublicEventSalesRow }) {
   const when = event.startsAt ? formatEventWhen(event.startsAt) : "No date stored";
   return (
-    <article className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+    <article className="card card-border bg-base-100 shadow-md">
+      <div className="card-body [&_p]:grow-0">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="text-base font-bold text-gray-900">{event.title}</h2>
+        <h2 className="text-base font-bold text-base-content">{event.title}</h2>
         <div className="flex flex-wrap gap-1">
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700">
+          <span className="badge badge-ghost">
             Listed
           </span>
-          <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-800">
+          <span className={scheduleBadgeClass(event.scheduleStatus)}>
             {scheduleLabel(event.scheduleStatus)}
           </span>
         </div>
       </div>
-      <p className="mt-1 text-sm text-gray-600">{when}</p>
-      <p className="mt-1 text-sm text-gray-700">
-        <span className="text-gray-500">Organiser: </span>
+      <p className="mt-1 text-sm text-base-content/70">{when}</p>
+      <p className="mt-1 text-sm text-base-content">
+        <span className="text-base-content/70">Organiser: </span>
         {event.organizerLabel}
       </p>
       <TicketTypeList types={event.ticketTypes} />
-      <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-        <div>
-          <dt className="text-xs text-gray-500">Paid tickets</dt>
-          <dd className="font-semibold tabular-nums">{event.paidTickets}</dd>
+      <div className="stats stats-vertical sm:stats-horizontal mt-3 w-full">
+        <div className="stat">
+          <div className="stat-title">Paid tickets</div>
+          <div className="stat-value text-lg tabular-nums">{event.paidTickets}</div>
         </div>
-        <div>
-          <dt className="text-xs text-gray-500">Orders</dt>
-          <dd className="font-semibold tabular-nums">{event.referencedOrders}</dd>
+        <div className="stat">
+          <div className="stat-title">Orders</div>
+          <div className="stat-value text-lg tabular-nums">{event.referencedOrders}</div>
         </div>
-      </dl>
-      <p className="mt-1 text-xs text-gray-500">
+      </div>
+      <p className="mt-1 text-xs text-base-content/70">
         Orders are distinct payment references. Several tickets can share one order.
       </p>
       {event.unreferencedPaidTickets > 0 && (
-        <p className="mt-2 text-xs text-amber-800">
+        <p className="mt-2 text-xs text-warning">
           {event.unreferencedPaidTickets} paid ticket
           {event.unreferencedPaidTickets === 1 ? "" : "s"} have no payment reference. No ZAR amount
           is assigned to them.
         </p>
       )}
       {event.unlinkedReceipts > 0 && (
-        <p className="mt-2 text-xs text-amber-800">
+        <p className="mt-2 text-xs text-warning">
           {event.unlinkedReceipts} payment receipt
           {event.unlinkedReceipts === 1 ? "" : "s"} are not linked to a paid ticket reference. They
           are not counted as orders and are not priced.
         </p>
       )}
-      <div className="mt-3 border-t border-gray-100 pt-3">
+      <div className="mt-3 border-t border-base-300 pt-3">
         <MoneyTrio figures={event} />
-        <p className="mt-2 text-xs text-gray-500">{moneyCaption(event.moneyStatus)}</p>
         <VerifiedSubset figures={event} />
+      </div>
       </div>
     </article>
   );
@@ -224,30 +241,30 @@ export default function EventSalesReportView({
   const snapshotLabel = report ? formatSnapshot(report.generatedAt) : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white pb-24 md:pb-8">
-      <div className="bg-gray-900 px-4 py-8 text-white">
+    <div className="min-h-screen bg-base-200 pb-24 md:pb-8">
+      <div className="bg-neutral px-4 py-8 text-neutral-content">
         <div className="mx-auto max-w-6xl">
           <Link
             href={backHref}
-            className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-gray-300 hover:text-white"
+            className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-neutral-content/70 hover:text-neutral-content"
           >
             <ArrowLeftIcon className="h-4 w-4" aria-hidden />
             {backLabel}
           </Link>
           <h1 className="text-2xl font-bold">Platform events and sales</h1>
-          <p className="mt-1 max-w-3xl text-sm text-gray-300">
+          <p className="mt-1 max-w-3xl text-sm text-neutral-content/70">
             Every listed event, its ticket types, and paid sales across organisers. This is a
             snapshot from the last load, not a live feed.
           </p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <Link href="/dashboard/admin" className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+            <Link href="/dashboard/admin" className="btn btn-ghost btn-sm min-h-11 text-neutral-content">
               Scanner and invoices
             </Link>
-            <Link href="/dashboard/admin/users" className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+            <Link href="/dashboard/admin/users" className="btn btn-ghost btn-sm min-h-11 text-neutral-content">
               Users and staff
             </Link>
             {ownAccountHref && (
-              <Link href={ownAccountHref} className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+              <Link href={ownAccountHref} className="btn btn-ghost btn-sm min-h-11 text-neutral-content">
                 Your own account
               </Link>
             )}
@@ -256,109 +273,114 @@ export default function EventSalesReportView({
       </div>
 
       <div className="mx-auto max-w-6xl px-4 py-6">
-        <form
-          onSubmit={handleSubmit}
-          className="mb-4 flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-end"
-        >
-          <label className="flex-1 text-sm font-medium text-gray-700">
-            Search title
-            <input
-              value={search}
-              onChange={(event) => onSearchChange(event.target.value)}
-              className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm"
-              placeholder="Event title"
-              maxLength={200}
-            />
-          </label>
-          <label className="text-sm font-medium text-gray-700">
-            Time
-            <select
-              value={when}
-              onChange={(event) => onWhenChange(event.target.value as SalesWhen)}
-              className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm sm:w-40"
+        <form onSubmit={handleSubmit} className="card card-border bg-base-100 shadow-md mb-4">
+          <div className="card-body flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex flex-1 flex-col">
+              <label className="label" htmlFor="platform-sales-search">
+                Search title
+              </label>
+              <input
+                id="platform-sales-search"
+                value={search}
+                onChange={(event) => onSearchChange(event.target.value)}
+                className="input w-full"
+                placeholder="Event title"
+                maxLength={200}
+              />
+            </div>
+            <div className="flex flex-col">
+              <label className="label" htmlFor="platform-sales-when">
+                Time
+              </label>
+              <select
+                id="platform-sales-when"
+                value={when}
+                onChange={(event) => onWhenChange(event.target.value as SalesWhen)}
+                className="select w-full sm:w-40"
+              >
+                <option value="all">All</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="past">Past</option>
+              </select>
+            </div>
+            <button type="submit" className="btn btn-neutral">
+              Apply
+            </button>
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={loading}
+              className="btn btn-outline btn-primary"
             >
-              <option value="all">All</option>
-              <option value="upcoming">Upcoming</option>
-              <option value="past">Past</option>
-            </select>
-          </label>
-          <button
-            type="submit"
-            className="rounded-xl bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900"
-          >
-            Apply
-          </button>
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={loading}
-            className="rounded-xl border border-green-200 bg-white px-4 py-2 text-sm font-semibold text-green-800 hover:bg-green-50 disabled:opacity-50"
-          >
-            {loading ? "Refreshing…" : "Refresh snapshot"}
-          </button>
+              {loading && <span className="loading loading-spinner loading-xs" aria-hidden />}
+              {loading ? "Refreshing…" : "Refresh snapshot"}
+            </button>
+          </div>
         </form>
 
-        <p className="mb-4 text-sm text-gray-600" role="status" aria-live="polite">
+        <p className="mb-4 text-sm text-base-content/70" role="status" aria-live="polite">
           {snapshotLabel
             ? `Last updated ${snapshotLabel}. Refresh to load a new snapshot. Figures do not update on their own.`
             : "No snapshot loaded yet."}
         </p>
 
         {error && (
-          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+          <div className="alert alert-soft alert-error mb-4" role="alert">
             {error}
           </div>
         )}
 
-        {loading && !report && <p className="text-sm text-gray-600">Loading the sales snapshot…</p>}
+        {loading && !report && (
+          <p className="flex items-center gap-2 text-sm text-base-content/70">
+            <span className="loading loading-spinner loading-sm" aria-hidden />
+            Loading the sales snapshot…
+          </p>
+        )}
 
         {report && (
           <>
-            <section className="mb-6 rounded-2xl border border-green-100 bg-white p-4 shadow-sm">
-              <h2 className="text-sm font-semibold text-gray-800">
+            <section className="card card-border bg-base-100 shadow-md mb-6">
+              <div className="card-body [&_p]:grow-0">
+              <h2 className="text-sm font-semibold text-base-content">
                 Totals for this filter ({report.totals.listedEvents} listed event
                 {report.totals.listedEvents === 1 ? "" : "s"}, all pages)
               </h2>
-              <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
-                <div>
-                  <dt className="text-xs text-gray-500">Listed ticket types</dt>
-                  <dd className="text-xl font-bold tabular-nums text-gray-900">
-                    {report.totals.listedTicketTypes}
-                  </dd>
+              <div className="stats stats-vertical sm:stats-horizontal mt-3 w-full">
+                <div className="stat">
+                  <div className="stat-title">Listed ticket types</div>
+                  <div className="stat-value tabular-nums">{report.totals.listedTicketTypes}</div>
                 </div>
-                <div>
-                  <dt className="text-xs text-gray-500">Paid tickets</dt>
-                  <dd className="text-xl font-bold tabular-nums text-gray-900">{report.totals.paidTickets}</dd>
+                <div className="stat">
+                  <div className="stat-title">Paid tickets</div>
+                  <div className="stat-value tabular-nums">{report.totals.paidTickets}</div>
                 </div>
-                <div>
-                  <dt className="text-xs text-gray-500">Orders</dt>
-                  <dd className="text-xl font-bold tabular-nums text-gray-900">
-                    {report.totals.referencedOrders}
-                  </dd>
+                <div className="stat">
+                  <div className="stat-title">Orders</div>
+                  <div className="stat-value tabular-nums">{report.totals.referencedOrders}</div>
                 </div>
-                <div>
-                  <dt className="text-xs text-gray-500">Face value</dt>
-                  <dd className="text-xl font-bold tabular-nums text-green-800">
+                <div className="stat">
+                  <div className="stat-title">Face value</div>
+                  <div className="stat-value tabular-nums text-primary">
                     {moneyText(report.totals.moneyStatus, report.totals.faceValueZar)}
-                  </dd>
+                  </div>
                 </div>
-                <div>
-                  <dt className="text-xs text-gray-500">Collected</dt>
-                  <dd className="text-xl font-bold tabular-nums text-gray-900">
+                <div className="stat">
+                  <div className="stat-title">Collected</div>
+                  <div className="stat-value tabular-nums">
                     {moneyText(report.totals.moneyStatus, report.totals.collectedZar)}
-                  </dd>
+                  </div>
                 </div>
-              </dl>
+              </div>
               <div className="mt-3">
                 <MoneyTrio figures={report.totals} />
               </div>
-              <p className="mt-2 text-xs text-gray-500">{moneyCaption(report.totals.moneyStatus)}</p>
               <VerifiedSubset figures={report.totals} />
               <WarningList report={report} />
+              </div>
             </section>
 
             {report.events.length === 0 ? (
-              <p className="text-sm text-gray-600">No listed events match this filter.</p>
+              <p className="text-sm text-base-content/70">No listed events match this filter.</p>
             ) : (
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {report.events.map((event) => (
@@ -368,7 +390,7 @@ export default function EventSalesReportView({
             )}
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-base-content/70">
                 Page {report.page} of {report.pageCount}
               </p>
               <div className="flex gap-2">
@@ -376,7 +398,7 @@ export default function EventSalesReportView({
                   type="button"
                   disabled={report.page <= 1 || loading}
                   onClick={() => onPage(report.page - 1)}
-                  className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-40"
+                  className="btn btn-outline btn-sm"
                 >
                   Previous
                 </button>
@@ -384,18 +406,19 @@ export default function EventSalesReportView({
                   type="button"
                   disabled={report.page >= report.pageCount || loading}
                   onClick={() => onPage(report.page + 1)}
-                  className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-40"
+                  className="btn btn-outline btn-sm"
                 >
                   Next
                 </button>
               </div>
             </div>
 
-            <details className="mt-8 rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-700">
-              <summary className="cursor-pointer font-semibold text-gray-900">
+            <details className="card card-border bg-base-100 shadow-md mt-8">
+              <summary className="card-body cursor-pointer font-semibold text-base-content">
                 How these figures are counted
               </summary>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
+              <div className="card-body pt-0 text-sm text-base-content/70">
+              <ul className="list-disc space-y-2 pl-5">
                 <li>Every row in events is listed. There is no separate published or draft status.</li>
               <li>
                 Ticket type name, list price, quantity, and available quantity are the current
@@ -418,6 +441,7 @@ export default function EventSalesReportView({
                 </li>
                 <li>Organiser names come from the account profile. Email addresses are not shown.</li>
               </ul>
+              </div>
             </details>
           </>
         )}
@@ -476,7 +500,7 @@ function WarningList({ report }: { report: PublicEventSalesDashboard }) {
   }
   if (items.length === 0) return null;
   return (
-    <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-amber-900">
+    <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-warning">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
