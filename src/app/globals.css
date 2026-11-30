@@ -1,11 +1,69 @@
 @import "tailwindcss";
 
+/* Tailwind v4 + daisyUI 5. Built-in themes stay off so prefers-color-scheme
+   cannot flip the app into dark mode — Tikiti is light-only. */
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "tikiti";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  themecontroller: false;
+
+  /* Page wash matches the existing header/landing background. */
+  --color-base-100: #ffffff;
+  --color-base-200: #f7fbf8;
+  --color-base-300: #e5e7eb;
+  --color-base-content: #171717;
+
+  /* Primary actions are Tailwind green-600. Accent is the wordmark fill. */
+  --color-primary: #16a34a;
+  --color-primary-content: #ffffff;
+  --color-secondary: #166534;
+  --color-secondary-content: #ffffff;
+  --color-accent: #22c55e;
+  --color-accent-content: #052e16;
+
+  /* Footer and dark bands. */
+  --color-neutral: #0b1510;
+  --color-neutral-content: #f7fbf8;
+
+  --color-info: #1d4ed8;
+  --color-info-content: #ffffff;
+  --color-success: #16a34a;
+  --color-success-content: #ffffff;
+  --color-warning: #d97706;
+  --color-warning-content: #ffffff;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+
+  /* rounded-xl fields, rounded-2xl cards, pill-like badges. */
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --color-spotify-green: #1db954;
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --spotify-green: #1DB954;
+  --spotify-green: #1db954;
   --brand-green: #22C55E;
   --font-sans: var(--font-jakarta), var(--font-roboto), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
@@ -53,12 +111,23 @@ body {
   color: var(--color-green-700);
 }
 
+.btn.site-menu-button {
+  color: var(--color-green-700);
+  border-color: var(--color-green-700);
+}
+
+/* Marketing CTAs stay fully rounded pills on top of the field radius. */
+.btn.btn-pill {
+  border-radius: 9999px;
+}
+
 @media print {
   body {
     background: white !important;
   }
   nav,
-  header {
+  header,
+  .dock {
     display: none !important;
   }
 }

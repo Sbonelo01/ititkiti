@@ -224,12 +224,12 @@ export default function HomePageClient({ initialEvents = [] }: { initialEvents?:
             The same organizer path Tikiti already offers: list the event, sell QR tickets, scan at
             the door, then settle.
           </p>
-          <ul className="steps steps-vertical lg:steps-horizontal mt-8 w-full">
+          <ul className="steps steps-vertical mt-8 w-full max-w-3xl">
             {STEPS.map((step, index) => (
               <li key={step.title} className="step step-primary" data-content={index + 1}>
-                <div className="w-full text-left lg:text-center">
+                <div className="text-left">
                   <h3 className="text-lg font-extrabold">{step.title}</h3>
-                  <p className="mt-2 text-sm text-base-content/70">{step.body}</p>
+                  <p className="mt-1 text-sm font-normal text-base-content/70">{step.body}</p>
                 </div>
               </li>
             ))}

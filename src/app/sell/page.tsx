@@ -126,17 +126,16 @@ export default function SellPage() {
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
             Create, sell, scan, settle.
           </h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="steps steps-vertical mt-8 w-full max-w-3xl">
             {STEPS.map((step, index) => (
-              <article key={step.title} className="card card-border bg-base-100 shadow-md">
-                <div className="card-body">
-                  <span className="badge badge-primary badge-soft font-extrabold">{index + 1}</span>
+              <li key={step.title} className="step step-primary" data-content={index + 1}>
+                <div className="text-left">
                   <h3 className="text-lg font-extrabold">{step.title}</h3>
-                  <p className="text-sm text-base-content/70">{step.body}</p>
+                  <p className="mt-1 text-sm font-normal text-base-content/70">{step.body}</p>
                 </div>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <OrganizerContinueLink loggedOutLabel="Create organizer account" />
           </div>
