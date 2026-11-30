@@ -25,8 +25,7 @@ type EventShareBarProps = EventShareInput & {
   compact?: boolean;
 };
 
-const socialButtonBase =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors touch-target focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2";
+const socialButtonBase = "btn btn-sm touch-target";
 
 export default function EventShareBar({
   eventId,
@@ -97,7 +96,7 @@ export default function EventShareBar({
         <button
           type="button"
           onClick={nativeShare}
-          className={`${socialButtonBase} bg-green-600 text-white hover:bg-green-700 px-3 py-2 text-sm`}
+          className={`${socialButtonBase} btn-primary`}
         >
           <ShareIcon className="h-4 w-4" aria-hidden />
           Share
@@ -105,15 +104,15 @@ export default function EventShareBar({
         <button
           type="button"
           onClick={copyLink}
-          className={`${socialButtonBase} border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 px-3 py-2 text-sm`}
+          className={`${socialButtonBase} btn-outline bg-base-100`}
         >
-          {copied ? <CheckIcon className="h-4 w-4 text-green-600" /> : <LinkIcon className="h-4 w-4" />}
+          {copied ? <CheckIcon className="h-4 w-4 text-primary" /> : <LinkIcon className="h-4 w-4" />}
           {copied ? "Copied" : "Copy link"}
         </button>
         <button
           type="button"
           onClick={shareTikTok}
-          className={`${socialButtonBase} bg-gray-900 text-white hover:bg-gray-800 px-3 py-2 text-sm`}
+          className={`${socialButtonBase} btn-neutral`}
           aria-label="Share on TikTok"
         >
           <FaTiktok className="h-4 w-4" aria-hidden />
@@ -125,16 +124,17 @@ export default function EventShareBar({
   }
 
   return (
-    <div className="rounded-2xl bg-white border border-gray-100 shadow-sm p-4 sm:p-5">
+    <div className="card card-border bg-base-100 shadow-md">
+      <div className="card-body p-4 sm:p-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div>
-          <p className="text-sm font-bold text-gray-900">Share this event</p>
-          <p className="text-xs mt-0.5 text-gray-500">Spread the word — sell more tickets</p>
+          <p className="text-sm font-bold text-base-content">Share this event</p>
+          <p className="text-xs mt-0.5 text-base-content/60">Spread the word — sell more tickets</p>
         </div>
         <button
           type="button"
           onClick={nativeShare}
-          className={`${socialButtonBase} shrink-0 px-4 py-2.5 text-sm bg-green-600 text-white hover:bg-green-700`}
+          className={`${socialButtonBase} btn-primary shrink-0`}
         >
           <ShareIcon className="h-5 w-5" aria-hidden />
           Share link
@@ -149,7 +149,7 @@ export default function EventShareBar({
             <FaWhatsapp className="h-5 w-5" aria-hidden />
             <span className="text-sm">WhatsApp</span>
           </>,
-          "bg-[#25D366] text-white hover:brightness-110 px-3 py-2.5"
+          "bg-[#25D366] text-white border-0 hover:brightness-110"
         )}
         {iconBtn(
           buildFacebookShareUrl(url),
@@ -158,7 +158,7 @@ export default function EventShareBar({
             <FaFacebook className="h-5 w-5" aria-hidden />
             <span className="text-sm">Facebook</span>
           </>,
-          "bg-[#1877F2] text-white hover:brightness-110 px-3 py-2.5"
+          "bg-[#1877F2] text-white border-0 hover:brightness-110"
         )}
         {iconBtn(
           buildXShareUrl(url, tweetText),
@@ -167,13 +167,13 @@ export default function EventShareBar({
             <FaXTwitter className="h-5 w-5" aria-hidden />
             <span className="text-sm">X</span>
           </>,
-          "bg-gray-900 text-white hover:bg-gray-800 px-3 py-2.5"
+          "btn-neutral"
         )}
         <button
           type="button"
           onClick={shareTikTok}
           aria-label="Share on TikTok"
-          className={`${socialButtonBase} bg-gray-900 text-white hover:bg-gray-800 px-3 py-2.5`}
+          className={`${socialButtonBase} btn-neutral`}
         >
           <FaTiktok className="h-5 w-5" aria-hidden />
           <span className="text-sm">{tiktokReady ? "Copied!" : "TikTok"}</span>
@@ -185,15 +185,15 @@ export default function EventShareBar({
             <EnvelopeIcon className="h-5 w-5" aria-hidden />
             <span className="text-sm">Email</span>
           </>,
-          "border border-gray-200 bg-gray-50 text-gray-800 hover:bg-gray-100 px-3 py-2.5"
+          "btn-outline bg-base-200"
         )}
         <button
           type="button"
           onClick={copyLink}
-          className={`${socialButtonBase} px-3 py-2.5 text-sm col-span-2 sm:col-span-1 border border-gray-200 bg-gray-50 text-gray-800 hover:bg-gray-100`}
+          className={`${socialButtonBase} btn-outline bg-base-200 col-span-2 sm:col-span-1`}
         >
           {copied ? (
-            <CheckIcon className="h-5 w-5 text-green-600" aria-hidden />
+            <CheckIcon className="h-5 w-5 text-primary" aria-hidden />
           ) : (
             <LinkIcon className="h-5 w-5" aria-hidden />
           )}
@@ -201,6 +201,7 @@ export default function EventShareBar({
         </button>
       </div>
       {toast}
+      </div>
     </div>
   );
 }

@@ -122,12 +122,12 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
   };
 
   return (
-    <div className="mt-10 pt-8 border-t border-gray-100">
-      <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900 mb-2">
-        <UserGroupIcon className="h-6 w-6 text-green-500" />
+    <div className="mt-10 pt-8 border-t border-base-300">
+      <h2 className="flex items-center gap-2 text-xl font-bold text-base-content mb-2">
+        <UserGroupIcon className="h-6 w-6 text-primary" />
         Door team (scanner access)
       </h2>
-      <p className="text-gray-600 mb-6 text-sm">
+      <p className="text-base-content/70 mb-6 text-sm">
         Invite people to scan tickets for this event at scan.tikiti.fun. They sign in with their Tikiti
         account (any role). Access is limited to this event only.
       </p>
@@ -138,36 +138,45 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="volunteer@example.com"
-          className="flex-1 px-4 py-3 bg-gray-50 text-gray-800 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="input w-full flex-1"
           required
           disabled={submitting}
+          aria-label="Scanner email"
         />
         <button
           type="submit"
           disabled={submitting || !email.trim()}
-          className="px-6 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {submitting ? "Adding…" : "Add scanner"}
         </button>
       </form>
 
-      {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
-      {message && <p className="text-green-700 text-sm mb-4">{message}</p>}
+      {error && (
+        <p role="alert" className="alert alert-error alert-soft text-sm mb-4">
+          {error}
+        </p>
+      )}
+      {message && (
+        <p role="status" className="alert alert-success alert-soft text-sm mb-4">
+          {message}
+        </p>
+      )}
 
       {loading ? (
-        <p className="text-gray-500 text-sm">Loading door team…</p>
+        <p className="text-base-content/60 text-sm">Loading door team…</p>
       ) : members.length === 0 ? (
-        <p className="text-gray-500 text-sm">No scanner access granted yet.</p>
+        <p className="text-base-content/60 text-sm">No scanner access granted yet.</p>
       ) : (
         <ul className="space-y-2">
           {members.map((member) => (
             <li
               key={member.id}
-              className="flex items-center justify-between gap-4 px-4 py-3 bg-gray-50 rounded-xl border border-gray-100"
+              className="flex items-center justify-between gap-4 px-4 py-3 bg-base-200 rounded-box border border-base-300"
             >
               <div>
-                <p className="font-medium text-gray-900">{member.invited_email}</p>
-                <p className="text-xs text-gray-500">
+                <p className="font-medium text-base-content">{member.invited_email}</p>
+                <p className="text-xs text-base-content/60">
                   {member.user_id
                     ? "Signed in with this email"
                     : "Waiting for them to sign in with this email"}
@@ -176,7 +185,7 @@ export default function DoorTeamSection({ eventId }: DoorTeamSectionProps) {
               <button
                 type="button"
                 onClick={() => handleRevoke(member.id)}
-                className="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50"
+                className="btn btn-ghost btn-square btn-sm text-error"
                 aria-label={`Revoke ${member.invited_email}`}
               >
                 <TrashIcon className="h-5 w-5" />

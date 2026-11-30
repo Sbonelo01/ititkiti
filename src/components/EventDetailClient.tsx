@@ -377,10 +377,10 @@ export default function EventDetailClient({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center">
+      <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-200 border-t-green-500 mx-auto mb-4"></div>
-          <p className="text-lg text-gray-600 font-medium">Loading event details...</p>
+          <span className="loading loading-spinner loading-xl text-primary mx-auto mb-4" aria-hidden />
+          <p className="text-lg text-base-content/70 font-medium">Loading event details...</p>
         </div>
       </div>
     );
@@ -388,18 +388,20 @@ export default function EventDetailClient({
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center">
+      <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <div className="text-center max-w-md mx-auto px-6">
-          <div className="bg-white rounded-2xl shadow-2xl p-8">
-            <div className="text-red-500 text-6xl mb-4">⚠️</div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">Event Not Found</h2>
-            <p className="text-gray-600 mb-6">The event you are looking for does not exist.</p>
+          <div className="card card-border bg-base-100 shadow-md">
+            <div className="card-body">
+            <div className="text-error text-6xl mb-4">⚠️</div>
+            <h2 className="text-2xl font-bold text-base-content mb-4">Event Not Found</h2>
+            <p className="text-base-content/70 mb-6">The event you are looking for does not exist.</p>
             <Link
               href="/events"
-              className="inline-flex items-center text-green-500 hover:text-green-600 transition-colors duration-200 font-semibold"
+              className="btn btn-ghost text-primary"
             >
               ← Back to Events
             </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -408,14 +410,16 @@ export default function EventDetailClient({
 
   if (purchaseSuccess) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center">
+      <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <div className="text-center max-w-lg mx-auto px-6">
-          <div className="bg-white rounded-2xl shadow-2xl p-8">
-            <div className="text-green-500 text-5xl mb-4" aria-hidden>✓</div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">Purchase complete</h2>
-            <p className="text-gray-700 leading-relaxed mb-2">{PURCHASE_SUCCESS_MESSAGE}</p>
-            <p className="text-gray-500 text-sm mt-4">Event: {event.title}</p>
-            <p className="text-gray-400 text-xs mt-2">Redirecting to your dashboard…</p>
+          <div className="card card-border bg-base-100 shadow-md">
+            <div className="card-body">
+            <div className="text-success text-5xl mb-4" aria-hidden>✓</div>
+            <h2 className="text-2xl font-bold text-base-content mb-4">Purchase complete</h2>
+            <p className="text-base-content/80 leading-relaxed mb-2">{PURCHASE_SUCCESS_MESSAGE}</p>
+            <p className="text-base-content/60 text-sm mt-4">Event: {event.title}</p>
+            <p className="text-base-content/50 text-xs mt-2">Redirecting to your dashboard…</p>
+            </div>
           </div>
         </div>
       </div>
@@ -423,7 +427,7 @@ export default function EventDetailClient({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white pb-32 lg:pb-0">
+    <div className="min-h-screen bg-base-200 pb-32 lg:pb-0">
       {/* Hero */}
       <div className="relative min-h-[28vh] sm:min-h-[32vh]">
         {event.poster_url ? (
@@ -435,16 +439,16 @@ export default function EventDetailClient({
               className="object-cover"
               priority={true}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-green-900/80 via-green-900/50 to-green-900/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-neutral/80 via-neutral/50 to-neutral/30" />
           </div>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-green-600 to-green-800" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
         )}
         
         <div className="relative z-10 max-w-3xl lg:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:pb-8">
           <Link
             href="/events"
-            className="inline-flex items-center text-white/90 hover:text-white text-sm font-medium mb-4 touch-target"
+            className="btn btn-ghost btn-sm text-white/90 hover:text-white mb-4 touch-target"
           >
             ← Back to events
           </Link>
@@ -454,12 +458,12 @@ export default function EventDetailClient({
           </h1>
 
           <div className="flex flex-wrap gap-2 sm:gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1.5 text-sm text-white">
+            <span className="badge badge-ghost gap-1.5 bg-white/15 text-white border-0 backdrop-blur-sm">
               <CalendarIcon className="h-4 w-4 shrink-0" aria-hidden />
               <span className="sm:hidden">{formatDateCompact(event.date)}</span>
               <span className="hidden sm:inline">{formatDate(event.date)}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1.5 text-sm text-white max-w-full">
+            <span className="badge badge-ghost gap-1.5 bg-white/15 text-white border-0 backdrop-blur-sm max-w-full">
               <TicketIcon className="h-4 w-4 shrink-0" aria-hidden />
               From {formatPrice(lowestTicketPrice)}
             </span>
@@ -469,20 +473,20 @@ export default function EventDetailClient({
 
       {user?.id === event.organizer_id && (
         <div className="max-w-3xl lg:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-1 mb-4 relative z-20">
-          <div className="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <p className="text-sm text-green-900">
+          <div className="alert alert-success alert-soft flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p className="text-sm">
               You organize this event. {ORGANIZER_COPY.invoice.cardHelper}
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
+                className="btn btn-primary btn-sm"
               >
                 Dashboard
               </Link>
               <Link
                 href="/dashboard/invoices"
-                className="inline-flex items-center justify-center rounded-xl border border-green-300 bg-white px-4 py-2 text-sm font-semibold text-green-800 hover:bg-green-50"
+                className="btn btn-outline btn-sm bg-base-100"
               >
                 {ORGANIZER_COPY.invoice.listTitle}
               </Link>
@@ -497,26 +501,27 @@ export default function EventDetailClient({
         className="max-w-3xl lg:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-3 relative z-20 mb-5 sm:mb-8"
         aria-labelledby="event-location-heading"
       >
-        <div className="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
-          <div className="flex items-start gap-3 p-4 sm:p-5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+        <div className="card card-border bg-base-100 shadow-md">
+          <div className="card-body p-4 sm:p-5 gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-info/10 text-info">
               <MapPinIcon className="h-6 w-6" aria-hidden />
             </div>
             <div className="flex-1 min-w-0">
-              <p id="event-location-heading" className="text-xs font-semibold uppercase tracking-wide text-blue-600 mb-0.5">
+              <p id="event-location-heading" className="text-xs font-semibold uppercase tracking-wide text-info mb-0.5">
                 Event location
               </p>
-              <p className="text-base sm:text-lg font-semibold text-gray-900 leading-snug break-words">
+              <p className="text-base sm:text-lg font-semibold text-base-content leading-snug break-words">
                 {event.location}
               </p>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row gap-2 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="flex flex-col sm:flex-row gap-2">
             <a
               href={mapsGoogleUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-700 transition-colors touch-target"
+              className="btn btn-primary flex-1 touch-target"
             >
               <ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden />
               Open in Google Maps
@@ -525,18 +530,19 @@ export default function EventDetailClient({
               href={mapsAppleUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-100 transition-colors touch-target sm:hidden"
+              className="btn btn-outline flex-1 touch-target bg-base-200 sm:hidden"
             >
               Open in Apple Maps
             </a>
             <button
               type="button"
               onClick={copyLocation}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors touch-target"
+              className="btn btn-outline flex-1 touch-target bg-base-100"
             >
               <ClipboardDocumentIcon className="h-4 w-4" aria-hidden />
               {locationCopied ? "Copied!" : "Copy address"}
             </button>
+          </div>
           </div>
         </div>
       </section>
@@ -553,7 +559,7 @@ export default function EventDetailClient({
           {/* Event Details — below tickets on mobile */}
           <div className="lg:col-span-2 space-y-5 order-2 lg:order-1">
             {event.poster_url && (
-              <div className="hidden lg:block bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100">
+              <div className="card card-border bg-base-100 shadow-md hidden lg:block overflow-hidden">
                 <Image
                   src={event.poster_url}
                   alt={event.title + ' poster'}
@@ -565,73 +571,80 @@ export default function EventDetailClient({
               </div>
             )}
 
-            <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-5 sm:p-6">
-              <h2 className="text-lg font-bold text-gray-900 mb-3">About this event</h2>
-              <p className="text-gray-600 leading-relaxed text-base">{event.description}</p>
+            <div className="card card-border bg-base-100 shadow-md">
+              <div className="card-body p-5 sm:p-6">
+              <h2 className="text-lg font-bold text-base-content mb-3">About this event</h2>
+              <p className="text-base-content/70 leading-relaxed text-base">{event.description}</p>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+              <div className="card card-border bg-base-100 shadow-sm">
+                <div className="card-body p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <CalendarIcon className="h-5 w-5 text-green-600" aria-hidden />
-                  <h3 className="text-sm font-semibold text-gray-800">When</h3>
+                  <CalendarIcon className="h-5 w-5 text-primary" aria-hidden />
+                  <h3 className="text-sm font-semibold text-base-content">When</h3>
                 </div>
-                <p className="text-sm text-gray-600 leading-snug">{formatDateCompact(event.date)}</p>
+                <p className="text-sm text-base-content/70 leading-snug">{formatDateCompact(event.date)}</p>
+                </div>
               </div>
 
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+              <div className="card card-border bg-base-100 shadow-sm">
+                <div className="card-body p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <TicketIcon className="h-5 w-5 text-purple-600" aria-hidden />
-                  <h3 className="text-sm font-semibold text-gray-800">Tickets</h3>
+                  <TicketIcon className="h-5 w-5 text-secondary" aria-hidden />
+                  <h3 className="text-sm font-semibold text-base-content">Tickets</h3>
                 </div>
-                <p className="text-sm text-gray-600">
-                  From <span className="font-bold text-green-600">{formatPrice(lowestTicketPrice)}</span>
+                <p className="text-sm text-base-content/70">
+                  From <span className="font-bold text-primary">{formatPrice(lowestTicketPrice)}</span>
                 </p>
-                <p className="text-xs text-gray-500 mt-1">{event.total_tickets} total</p>
+                <p className="text-xs text-base-content/60 mt-1">{event.total_tickets} total</p>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Purchase — first in grid on mobile (after location strip) */}
           <div className="lg:col-span-1 order-1 lg:order-2">
-            <div className="bg-white rounded-2xl shadow-lg p-5 sm:p-6 lg:sticky lg:top-24 border border-green-100">
+            <div className="card card-border bg-base-100 shadow-md lg:sticky lg:top-24">
+              <div className="card-body p-5 sm:p-6">
               <div className="mb-5">
-                <h2 className="text-xl font-bold text-gray-900">Get tickets</h2>
-                <p className="text-gray-500 text-sm mt-1">Instant QR codes after payment</p>
+                <h2 className="text-xl font-bold text-base-content">Get tickets</h2>
+                <p className="text-base-content/60 text-sm mt-1">Instant QR codes after payment</p>
               </div>
               
               {user ? (
                 <div className="space-y-5">
-                  <ul className="flex flex-wrap gap-2 text-xs text-gray-600">
-                    <li className="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1">
-                      <QrCodeIcon className="h-3.5 w-3.5 text-green-600" aria-hidden />
+                  <ul className="flex flex-wrap gap-2 text-xs text-base-content/70">
+                    <li className="badge badge-primary badge-soft gap-1">
+                      <QrCodeIcon className="h-3.5 w-3.5" aria-hidden />
                       Instant QR delivery
                     </li>
-                    <li className="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1">
-                      <ShieldCheckIcon className="h-3.5 w-3.5 text-green-600" aria-hidden />
+                    <li className="badge badge-primary badge-soft gap-1">
+                      <ShieldCheckIcon className="h-3.5 w-3.5" aria-hidden />
                       Secure Paystack payment
                     </li>
                   </ul>
                   <div>
-                    <p className="block text-sm font-semibold text-gray-800 mb-3">
+                    <p className="block text-sm font-semibold text-base-content mb-3">
                       Choose tickets
                     </p>
                     <div className="space-y-3">
                       {ticketTypes.map((ticketType) => (
                         <div
                           key={ticketType.id}
-                          className="bg-gray-50 rounded-xl p-4 border border-gray-200"
+                          className="rounded-box bg-base-200 p-4 border border-base-300"
                         >
                           <div className="flex justify-between items-start mb-3">
                             <div className="flex-1">
-                              <h3 className="font-semibold text-gray-800">{ticketType.name}</h3>
-                              <p className="text-green-600 font-bold text-lg mt-1">
+                              <h3 className="font-semibold text-base-content">{ticketType.name}</h3>
+                              <p className="text-primary font-bold text-lg mt-1">
                                 {formatPrice(ticketType.price)}
                               </p>
                               {ticketType.description && (
-                                <p className="text-sm text-gray-600 mt-1">{ticketType.description}</p>
+                                <p className="text-sm text-base-content/70 mt-1">{ticketType.description}</p>
                               )}
-                              <p className="text-xs text-gray-500 mt-1">
+                              <p className="text-xs text-base-content/60 mt-1">
                                 {ticketType.available_quantity} available
                               </p>
                             </div>
@@ -646,11 +659,12 @@ export default function EventDetailClient({
                                 )
                               }
                               disabled={(ticketSelections[ticketType.id] || 0) === 0}
-                              className="w-11 h-11 rounded-lg bg-white border-2 border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-lg font-medium touch-target"
+                              className="btn btn-square touch-target"
+                              aria-label={`Decrease ${ticketType.name} quantity`}
                             >
                               −
                             </button>
-                            <span className="w-12 text-center font-semibold text-gray-800 text-lg">
+                            <span className="w-12 text-center font-semibold text-base-content text-lg">
                               {ticketSelections[ticketType.id] || 0}
                             </span>
                             <button
@@ -664,7 +678,8 @@ export default function EventDetailClient({
                               disabled={
                                 (ticketSelections[ticketType.id] || 0) >= ticketType.available_quantity
                               }
-                              className="w-11 h-11 rounded-lg bg-green-600 text-white flex items-center justify-center hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-lg font-medium touch-target"
+                              className="btn btn-square btn-primary touch-target"
+                              aria-label={`Increase ${ticketType.name} quantity`}
                             >
                               +
                             </button>
@@ -675,32 +690,32 @@ export default function EventDetailClient({
                   </div>
 
                   {totalQuantity > 0 && (
-                    <div className="bg-gray-50 rounded-xl p-4 space-y-3 text-sm">
+                    <div className="bg-base-200 rounded-box p-4 space-y-3 text-sm">
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Subtotal:</span>
-                        <span className="font-semibold text-gray-800">{formatPrice(subtotal)}</span>
+                        <span className="text-base-content/70">Subtotal:</span>
+                        <span className="font-semibold text-base-content">{formatPrice(subtotal)}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Service fee (buyer-paid):</span>
-                        <span className="font-semibold text-gray-800">{formatPrice(serviceFee)}</span>
+                        <span className="text-base-content/70">Service fee (buyer-paid):</span>
+                        <span className="font-semibold text-base-content">{formatPrice(serviceFee)}</span>
                       </div>
-                      <div className="border-t border-gray-200 pt-3">
+                      <div className="border-t border-base-300 pt-3">
                         <div className="flex justify-between items-center">
-                          <span className="font-bold text-gray-800">Total</span>
-                          <span className="text-xl font-bold text-green-600">{formatPrice(totalWithFee)}</span>
+                          <span className="font-bold text-base-content">Total</span>
+                          <span className="text-xl font-bold text-primary">{formatPrice(totalWithFee)}</span>
                         </div>
                       </div>
                     </div>
                   )}
 
                   {purchaseError && (
-                    <div className="bg-red-50 border border-red-200 rounded-xl p-4" role="alert">
-                      <p className="text-red-800 font-semibold text-sm">{purchaseError.headline}</p>
+                    <div className="alert alert-error alert-soft flex-col items-start text-left" role="alert">
+                      <p className="font-semibold text-sm">{purchaseError.headline}</p>
                       {purchaseError.text && (
-                        <p className="text-red-700 text-sm mt-1 leading-relaxed">{purchaseError.text}</p>
+                        <p className="text-sm mt-1 leading-relaxed">{purchaseError.text}</p>
                       )}
                       {purchaseError.detail && (
-                        <p className="text-red-600/90 text-xs mt-2 font-mono break-words">
+                        <p className="text-xs mt-2 font-mono break-words">
                           {purchaseError.detail}
                         </p>
                       )}
@@ -722,19 +737,19 @@ export default function EventDetailClient({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="rounded-xl bg-green-50 p-4 text-left space-y-2.5 border border-green-100">
-                    <p className="font-semibold text-gray-900 text-sm">Sign in to checkout</p>
-                    <ul className="text-sm text-gray-600 space-y-2">
+                  <div className="rounded-box bg-primary/10 p-4 text-left space-y-2.5 border border-primary/20">
+                    <p className="font-semibold text-base-content text-sm">Sign in to checkout</p>
+                    <ul className="text-sm text-base-content/70 space-y-2">
                       <li className="flex items-start gap-2">
-                        <ShieldCheckIcon className="h-4 w-4 text-green-600 shrink-0 mt-0.5" aria-hidden />
+                        <ShieldCheckIcon className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden />
                         Secure checkout with Paystack
                       </li>
                       <li className="flex items-start gap-2">
-                        <QrCodeIcon className="h-4 w-4 text-green-600 shrink-0 mt-0.5" aria-hidden />
+                        <QrCodeIcon className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden />
                         QR tickets in your dashboard instantly
                       </li>
                       <li className="flex items-start gap-2">
-                        <TicketIcon className="h-4 w-4 text-green-600 shrink-0 mt-0.5" aria-hidden />
+                        <TicketIcon className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden />
                         No printing — paperless entry
                       </li>
                     </ul>
@@ -746,14 +761,15 @@ export default function EventDetailClient({
                   >
                     Sign in & buy tickets
                   </CtaLink>
-                  <p className="text-xs text-gray-500 text-center">
+                  <p className="text-xs text-base-content/60 text-center">
                     New here?{" "}
-                    <Link href={`/login?redirect=${encodeURIComponent(`/events/${eventId}`)}`} className="text-green-700 font-medium hover:underline">
+                    <Link href={`/login?redirect=${encodeURIComponent(`/events/${eventId}`)}`} className="link link-primary font-medium">
                       Create a free account
                     </Link>
                   </p>
                 </div>
               )}
+              </div>
             </div>
           </div>
         </div>
@@ -774,14 +790,14 @@ export default function EventDetailClient({
 
       {user && totalQuantity > 0 && !showPaystack && (
         <div
-          className="lg:hidden fixed left-0 right-0 z-40 border-t border-green-200 bg-white/95 backdrop-blur-md px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mobile-sticky-cta"
+          className="lg:hidden fixed left-0 right-0 z-40 border-t border-base-300 bg-base-100/95 backdrop-blur-md px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mobile-sticky-cta"
           role="region"
           aria-label="Purchase summary"
         >
           <div className="flex items-center gap-3 max-w-lg mx-auto">
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-gray-500">{totalQuantity} ticket{totalQuantity !== 1 ? "s" : ""}</p>
-              <p className="text-lg font-bold text-green-700 truncate">{formatPrice(totalWithFee)}</p>
+              <p className="text-xs text-base-content/60">{totalQuantity} ticket{totalQuantity !== 1 ? "s" : ""}</p>
+              <p className="text-lg font-bold text-primary truncate">{formatPrice(totalWithFee)}</p>
             </div>
             <CtaButton
               onClick={handlePurchase}
@@ -795,7 +811,7 @@ export default function EventDetailClient({
       )}
       {!user && !showPaystack && (
         <div
-          className="lg:hidden fixed left-0 right-0 z-40 border-t border-green-200 bg-white/95 backdrop-blur-md px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mobile-sticky-cta"
+          className="lg:hidden fixed left-0 right-0 z-40 border-t border-base-300 bg-base-100/95 backdrop-blur-md px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mobile-sticky-cta"
           role="region"
           aria-label="Sign in to purchase"
         >
@@ -809,10 +825,11 @@ export default function EventDetailClient({
         </div>
       )}
       {showPaystack && paystackReference && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30">
-          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 relative flex flex-col items-center">
+        <div className="modal modal-open modal-middle z-50">
+          <div className="modal-box relative flex w-full flex-col items-stretch" role="dialog" aria-labelledby="paystack-dialog-title">
             <button
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+              type="button"
+              className="btn btn-ghost btn-sm btn-square absolute top-2 right-2"
               onClick={handlePaystackClose}
               aria-label="Close"
             >
@@ -820,7 +837,7 @@ export default function EventDetailClient({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
-            <h3 className="text-xl font-bold mb-6 text-center text-gray-800">Complete Payment</h3>
+            <h3 id="paystack-dialog-title" className="text-xl font-bold mb-6 text-center text-base-content">Complete Payment</h3>
             <PaystackPaymentButton
               email={user?.email || "guest@example.com"}
               amount={Math.round(totalWithFee * 100)} // Paystack expects cents
@@ -852,12 +869,13 @@ export default function EventDetailClient({
               }}
             />
           </div>
+          <button type="button" className="modal-backdrop" aria-label="Close" onClick={handlePaystackClose} />
         </div>
       )}
       {verifyingPayment && (
-        <div className="fixed left-0 right-0 z-40 bg-white/95 border-t border-green-200 shadow-lg py-4 px-4 text-center mobile-sticky-cta lg:bottom-0" role="status" aria-live="polite">
-          <p className="text-green-800 font-medium">Confirming your payment and issuing your tickets…</p>
-          <p className="text-gray-600 text-sm mt-1">This usually takes a few seconds.</p>
+        <div className="fixed left-0 right-0 z-40 bg-base-100/95 border-t border-base-300 shadow-lg py-4 px-4 text-center mobile-sticky-cta lg:bottom-0" role="status" aria-live="polite">
+          <p className="text-secondary font-medium">Confirming your payment and issuing your tickets…</p>
+          <p className="text-base-content/70 text-sm mt-1">This usually takes a few seconds.</p>
         </div>
       )}
     </div>

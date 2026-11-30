@@ -40,7 +40,7 @@ function ScannerButton({
     <button
       type="button"
       onClick={onClick}
-      className="mt-2 rounded-xl bg-green-600 px-8 py-3.5 text-base font-semibold text-white hover:bg-green-700"
+      className="btn btn-primary mt-2"
     >
       {children}
     </button>
@@ -50,7 +50,7 @@ function ScannerButton({
 function AttendeeDetails({ ticket }: { ticket: { attendee_name: string; email: string } | null }) {
   if (!ticket) return null;
   return (
-    <div className="mb-4 w-full rounded-xl bg-gray-100 px-4 py-3 text-center text-sm text-gray-700">
+    <div className="mb-4 w-full rounded-box bg-base-200 px-4 py-3 text-center text-sm text-base-content/80">
       <p>Attendee: {ticket.attendee_name}</p>
       <p className="mt-2">Email: {ticket.email}</p>
     </div>
@@ -69,51 +69,61 @@ function ResultCard({
   switch (outcome.kind) {
     case "valid":
       return (
-        <article className="w-[min(100%,24rem)] rounded-2xl border-l-4 border-green-500 bg-white px-6 py-8 text-center">
+        <article className="card card-border bg-base-100 w-[min(100%,24rem)] border-l-4 border-success text-center">
+          <div className="card-body px-6 py-8">
           <p className="text-5xl" aria-hidden>✓</p>
-          <h2 className="mt-3 text-2xl font-bold text-green-600">Ticket Valid!</h2>
+          <h2 className="mt-3 text-2xl font-bold text-success">Ticket Valid!</h2>
           <div className="mt-4">
             <AttendeeDetails ticket={outcome.ticket} />
           </div>
           <ScannerButton onClick={onReset}>Scan Another</ScannerButton>
+          </div>
         </article>
       );
     case "already_used":
       return (
-        <article className="w-[min(100%,24rem)] rounded-2xl border-l-4 border-amber-500 bg-white px-6 py-8 text-center">
+        <article className="card card-border bg-base-100 w-[min(100%,24rem)] border-l-4 border-warning text-center">
+          <div className="card-body px-6 py-8">
           <p className="text-5xl" aria-hidden>⚠</p>
-          <h2 className="mt-3 text-2xl font-bold text-amber-600">Ticket Already Used</h2>
+          <h2 className="mt-3 text-2xl font-bold text-warning">Ticket Already Used</h2>
           <div className="mt-4">
             <AttendeeDetails ticket={outcome.ticket} />
           </div>
           <ScannerButton onClick={onReset}>Scan Another</ScannerButton>
+          </div>
         </article>
       );
     case "not_found":
       return (
-        <article className="w-[min(100%,24rem)] rounded-2xl border-l-4 border-red-500 bg-white px-6 py-8 text-center">
+        <article className="card card-border bg-base-100 w-[min(100%,24rem)] border-l-4 border-error text-center">
+          <div className="card-body px-6 py-8">
           <p className="text-5xl" aria-hidden>✗</p>
-          <h2 className="mt-3 text-2xl font-bold text-red-600">Ticket Not Found</h2>
-          <p className="mb-4 mt-3 text-sm text-gray-500">{outcome.message}</p>
+          <h2 className="mt-3 text-2xl font-bold text-error">Ticket Not Found</h2>
+          <p className="mb-4 mt-3 text-sm text-base-content/60">{outcome.message}</p>
           <ScannerButton onClick={onReset}>Try Again</ScannerButton>
+          </div>
         </article>
       );
     case "unauthorized":
       return (
-        <article className="w-[min(100%,24rem)] rounded-2xl border-l-4 border-red-500 bg-white px-6 py-8 text-center">
+        <article className="card card-border bg-base-100 w-[min(100%,24rem)] border-l-4 border-error text-center">
+          <div className="card-body px-6 py-8">
           <p className="text-5xl" aria-hidden>✗</p>
-          <h2 className="mt-3 text-2xl font-bold text-red-600">Not Authorized</h2>
-          <p className="mb-4 mt-3 text-sm text-gray-500">{outcome.message}</p>
+          <h2 className="mt-3 text-2xl font-bold text-error">Not Authorized</h2>
+          <p className="mb-4 mt-3 text-sm text-base-content/60">{outcome.message}</p>
           <ScannerButton onClick={onLogout}>Sign Out</ScannerButton>
+          </div>
         </article>
       );
     case "error":
       return (
-        <article className="w-[min(100%,24rem)] rounded-2xl border-l-4 border-red-500 bg-white px-6 py-8 text-center">
+        <article className="card card-border bg-base-100 w-[min(100%,24rem)] border-l-4 border-error text-center">
+          <div className="card-body px-6 py-8">
           <p className="text-5xl" aria-hidden>✗</p>
-          <h2 className="mt-3 text-2xl font-bold text-red-600">Validation Error</h2>
-          <p className="mb-4 mt-3 text-sm text-gray-500">{outcome.message}</p>
+          <h2 className="mt-3 text-2xl font-bold text-error">Validation Error</h2>
+          <p className="mb-4 mt-3 text-sm text-base-content/60">{outcome.message}</p>
           <ScannerButton onClick={onReset}>Try Again</ScannerButton>
+          </div>
         </article>
       );
     default: {
@@ -271,13 +281,13 @@ export default function StaffTicketScanner({ onLogout }: StaffTicketScannerProps
           <button
             type="button"
             onClick={onLogout}
-            className="pointer-events-auto rounded-lg border border-white/30 bg-black/60 px-4 py-2 text-sm font-semibold"
+            className="btn btn-sm btn-outline pointer-events-auto border-white/30 bg-black/60 text-white"
           >
             Logout
           </button>
         </div>
         {offline && (
-          <p className="rounded-lg bg-red-600/90 px-3 py-2 text-center text-sm font-semibold">
+          <p role="status" className="alert alert-error alert-soft text-center text-sm font-semibold">
             Offline — scans paused
           </p>
         )}
@@ -286,10 +296,10 @@ export default function StaffTicketScanner({ onLogout }: StaffTicketScannerProps
       {showVideo && phase === "idle" && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="relative h-[min(72vw,420px)] w-[min(72vw,420px)]">
-            <span className="absolute left-0 top-0 h-8 w-8 border-l-4 border-t-4 border-green-500" />
-            <span className="absolute right-0 top-0 h-8 w-8 border-r-4 border-t-4 border-green-500" />
-            <span className="absolute bottom-0 left-0 h-8 w-8 border-b-4 border-l-4 border-green-500" />
-            <span className="absolute bottom-0 right-0 h-8 w-8 border-b-4 border-r-4 border-green-500" />
+            <span className="absolute left-0 top-0 h-8 w-8 border-l-4 border-t-4 border-primary" />
+            <span className="absolute right-0 top-0 h-8 w-8 border-r-4 border-t-4 border-primary" />
+            <span className="absolute bottom-0 left-0 h-8 w-8 border-b-4 border-l-4 border-primary" />
+            <span className="absolute bottom-0 right-0 h-8 w-8 border-b-4 border-r-4 border-primary" />
           </div>
           <p className="absolute inset-x-4 bottom-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
             <span className="inline-block rounded-full bg-black/60 px-5 py-2.5 text-sm">
@@ -308,9 +318,11 @@ export default function StaffTicketScanner({ onLogout }: StaffTicketScannerProps
           aria-live="polite"
         >
           {phase === "validating" || !outcome ? (
-            <div className="w-[min(100%,24rem)] rounded-2xl bg-white px-6 py-8 text-center text-gray-900">
-              <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-green-100 border-t-green-500" />
-              <p className="mt-4 text-lg font-semibold">Validating ticket...</p>
+            <div className="card card-border bg-base-100 w-[min(100%,24rem)] text-center">
+              <div className="card-body px-6 py-8">
+                <span className="loading loading-spinner loading-lg text-primary mx-auto" aria-hidden />
+                <p className="mt-4 text-lg font-semibold text-base-content">Validating ticket...</p>
+              </div>
             </div>
           ) : (
             <ResultCard outcome={outcome} onReset={resetScanner} onLogout={onLogout} />
@@ -330,7 +342,7 @@ export default function StaffTicketScanner({ onLogout }: StaffTicketScannerProps
             <button
               type="button"
               onClick={requestCamera}
-              className="mt-6 rounded-xl bg-green-600 px-8 py-3.5 text-base font-semibold text-white hover:bg-green-700"
+              className="btn btn-primary mt-6"
             >
               {cameraState === "idle" ? "Grant Permission" : "Try Again"}
             </button>
