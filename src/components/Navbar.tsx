@@ -265,7 +265,7 @@ export default function Navbar() {
           className={`bg-primary font-bold text-primary-content ${isSellActive ? "dock-active" : ""}`}
           aria-current={isSellActive ? "page" : undefined}
         >
-          <span className="dock-label">Sell — free to list</span>
+          <span className="dock-label text-xs">Sell tickets</span>
         </Link>
         {!loading && user ? (
           <Link href="/dashboard" className={mobileNavLinkClass(isAccountActive)} aria-current={isAccountActive ? "page" : undefined}>

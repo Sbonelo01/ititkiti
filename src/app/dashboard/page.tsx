@@ -18,7 +18,7 @@ import EventShareBar from "@/components/EventShareBar";
 import EventInvoiceActions from "@/components/EventInvoiceActions";
 import EventOnboardingChecklist from "@/components/EventOnboardingChecklist";
 import InvoiceStatusPill from "@/components/InvoiceStatusPill";
-import ScannerAppLink from "@/components/ScannerAppLink";
+import ScannerCallout from "@/components/ScannerCallout";
 import { getEventInvoiceUi } from "@/server/invoices/invoiceEligibility";
 import {
   ORGANIZER_COPY,
@@ -36,6 +36,7 @@ import {
   PlusIcon,
   PencilIcon,
   TrashIcon,
+  UserGroupIcon,
   EyeIcon,
   ArrowLeftIcon,
   QrCodeIcon,
@@ -110,7 +111,7 @@ function DashboardContent() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-base-200">
+      <div className="flex min-h-[60vh] items-center justify-center bg-base-200">
         <div className="text-center">
           <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
           <p className="mt-4 text-lg font-medium text-base-content/70">Loading dashboard...</p>
@@ -139,7 +140,7 @@ function DashboardContent() {
   }
 
   return (
-    <>
+    <div className="bg-base-200">
       <div className="bg-neutral px-4 py-3 text-sm text-neutral-content">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p>This is your own account. Platform listings and sales are on the main dashboard.</p>
@@ -149,7 +150,7 @@ function DashboardContent() {
         </div>
       </div>
       {personalDashboard}
-    </>
+    </div>
   );
 }
 
@@ -157,7 +158,7 @@ export default function Dashboard() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-base-200">
+        <div className="flex min-h-[60vh] items-center justify-center bg-base-200">
           <div className="text-center">
             <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
             <p className="mt-4 text-lg font-medium text-base-content/70">Loading dashboard...</p>
@@ -433,7 +434,7 @@ function OrganizerDashboard({
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
+    return date.toLocaleDateString("en-ZA", {
       weekday: "short",
       year: "numeric",
       month: "short",
@@ -460,7 +461,7 @@ function OrganizerDashboard({
   }).length;
 
   return (
-    <div className="min-h-screen bg-base-200">
+    <div className="bg-base-200">
       <div className="bg-primary text-primary-content">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -508,7 +509,7 @@ function OrganizerDashboard({
             </div>
 
             <div className="stat">
-              <div className="stat-figure text-info">
+              <div className="stat-figure text-primary">
                 <CurrencyDollarIcon className="h-8 w-8" />
               </div>
               <div className="stat-title">Total Revenue</div>
@@ -524,7 +525,7 @@ function OrganizerDashboard({
             </div>
 
             <div className="stat">
-              <div className="stat-figure text-warning">
+              <div className="stat-figure text-primary">
                 <ChartBarIcon className="h-8 w-8" />
               </div>
               <div className="stat-title">Total Profit</div>
@@ -537,7 +538,7 @@ function OrganizerDashboard({
           <div className="card card-border bg-base-100 shadow-md mb-8">
             <div className="card-body">
               <p className="!grow-0 text-sm text-base-content/70">{ORGANIZER_COPY.empty.scannerNotConnected}</p>
-              <ScannerAppLink className="mt-3 justify-start" />
+              <ScannerCallout />
             </div>
           </div>
         )}
@@ -603,6 +604,13 @@ function OrganizerDashboard({
                           <InvoiceStatusPill pill={pill} />
                         ) : null;
                       })()}
+                      <Link
+                        href={`/dashboard/edit-event/${event.id}#door-team`}
+                        className="btn btn-outline btn-primary btn-sm btn-pill bg-base-100"
+                      >
+                        <UserGroupIcon className="h-4 w-4" aria-hidden />
+                        Door team
+                      </Link>
                       <button
                         onClick={() => handleEditEvent(event.id)}
                         className="btn btn-outline btn-sm btn-square"
@@ -631,7 +639,7 @@ function OrganizerDashboard({
                       {formatDate(event.date)}
                     </div>
                     <div className="flex items-center text-sm text-base-content/70">
-                      <MapPinIcon className="mr-2 h-4 w-4 text-info" />
+                      <MapPinIcon className="mr-2 h-4 w-4 text-primary" />
                       {event.location}
                     </div>
                     <div className="flex items-center text-sm text-base-content/70">
@@ -775,7 +783,7 @@ function AttendeeDashboard({ user }: { user: User }) {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
+    return date.toLocaleDateString("en-ZA", {
       weekday: "short",
       year: "numeric",
       month: "short",
@@ -831,7 +839,7 @@ function AttendeeDashboard({ user }: { user: User }) {
   };
 
   return (
-    <div className="min-h-screen bg-base-200">
+    <div className="bg-base-200">
       <div className="bg-primary text-primary-content">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center justify-between">
@@ -938,7 +946,7 @@ function AttendeeDashboard({ user }: { user: User }) {
                           {formatDate(ticket.events.date)}
                         </div>
                         <div className="flex items-center text-sm text-base-content/70">
-                          <MapPinIcon className="mr-2 h-4 w-4 text-info" />
+                          <MapPinIcon className="mr-2 h-4 w-4 text-primary" />
                           {ticket.events.location}
                         </div>
                         <div className="flex items-center text-sm text-base-content/70">
@@ -946,7 +954,7 @@ function AttendeeDashboard({ user }: { user: User }) {
                           {ticket.attendee_name}
                         </div>
                         <div className="flex items-center text-sm text-base-content/70">
-                          <EnvelopeIcon className="mr-2 h-4 w-4 text-warning" />
+                          <EnvelopeIcon className="mr-2 h-4 w-4 text-primary" />
                           {ticket.email}
                         </div>
                         <div className="flex items-center text-sm text-base-content/70">
@@ -1007,7 +1015,7 @@ function AttendeeDashboard({ user }: { user: User }) {
                       {formatDate(event.date)}
                     </div>
                     <div className="flex items-center text-sm text-base-content/70">
-                      <MapPinIcon className="mr-2 h-4 w-4 text-info" />
+                      <MapPinIcon className="mr-2 h-4 w-4 text-primary" />
                       {event.location}
                     </div>
                     <div className="flex items-center text-sm text-base-content/70">

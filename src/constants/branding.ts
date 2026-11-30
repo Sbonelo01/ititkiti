@@ -20,6 +20,15 @@ export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? "";
 export const SCANNER_APP_URL =
   process.env.NEXT_PUBLIC_SCANNER_APP_URL ?? "https://scan.tikiti.fun";
 
+/** Host shown in UI copy. Matches `SCANNER_APP_URL`, including an env override. */
+export function scannerAppHost(url: string = SCANNER_APP_URL): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "scan.tikiti.fun";
+  }
+}
+
 export const ORGANIZER_APP = {
   name: "Tikiti Scanner",
   description:

@@ -19,8 +19,8 @@
   --color-base-300: #e5e7eb;
   --color-base-content: #171717;
 
-  /* Primary actions are Tailwind green-600. Accent is the wordmark fill. */
-  --color-primary: #16a34a;
+  /* Primary actions are green-700 so white 15px labels clear WCAG AA (5:1). */
+  --color-primary: #15803d;
   --color-primary-content: #ffffff;
   --color-secondary: #166534;
   --color-secondary-content: #ffffff;
@@ -119,6 +119,46 @@ body {
 /* Marketing CTAs stay fully rounded pills on top of the field radius. */
 .btn.btn-pill {
   border-radius: 9999px;
+}
+
+/*
+  Scanner links are 44px pills at every breakpoint. Unlayered so this wins over
+  daisyUI's `--size` height (40px with this theme's field size) and its shadow.
+*/
+.btn.btn-scanner {
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: none;
+  border-radius: 9999px;
+}
+
+.btn.btn-scanner:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Default text buttons share the 44px pill. Icon squares and small/large sizes stay put. */
+.btn.btn-pill:not(.btn-xs):not(.btn-sm):not(.btn-lg):not(.h-12):not(.btn-scanner) {
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.btn:not(.btn-square):not(.btn-circle) {
+  border-radius: 9999px;
+}
+
+.input:focus-visible,
+.textarea:focus-visible,
+.select:focus-visible,
+.file-input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 @media print {

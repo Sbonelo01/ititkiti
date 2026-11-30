@@ -338,13 +338,6 @@ export default function CreateEvent() {
   return (
     <div className="min-h-screen bg-base-200 pb-32 md:pb-0">
       <section className="relative overflow-hidden bg-primary py-6 text-primary-content sm:py-10">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 h-32 w-32 animate-bounce rounded-full bg-primary-content"></div>
-          <div className="absolute top-20 right-20 h-24 w-24 animate-pulse rounded-full bg-primary-content"></div>
-          <div className="absolute bottom-10 left-1/4 h-20 w-20 animate-spin rounded-full bg-primary-content"></div>
-          <div className="absolute bottom-20 right-1/3 h-28 w-28 animate-bounce rounded-full bg-primary-content"></div>
-        </div>
-
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <button

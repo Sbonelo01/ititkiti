@@ -16,6 +16,10 @@ import {
 import { EventsPageSkeleton } from "@/components/AppLoadingSkeleton";
 import AudienceSplit from "@/components/AudienceSplit";
 import { CtaLink } from "@/components/ui/CtaButton";
+import { SELL_PATH } from "@/constants/landing";
+import { formatZar } from "@/constants/pricing";
+import { filterPublicEvents, type PriceFilter } from "@/utils/eventListingFilters";
+import { formatEventWhen, isUpcomingListing } from "@/utils/upcomingEvents";
 
 interface Event {
   id: string;
@@ -43,7 +47,8 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [loading, setLoading] = useState(initialEvents.length === 0);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterPrice, setFilterPrice] = useState<string>("all");
+  const [filterPrice, setFilterPrice] = useState<PriceFilter>("all");
+  const [showPast, setShowPast] = useState(false);
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
 
   useEffect(() => {
@@ -70,21 +75,16 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
 
   const fetchEvents = async () => {
     try {
-      console.log('Fetching events...'); // Debug log
-      
       const { data, error } = await supabase
         .from('events')
         .select('*')
         .order('created_at', { ascending: false });
-
-      console.log('Query result:', { data, error }); // Debug log
 
       if (error) {
         console.error('Error fetching events:', error);
         return;
       }
 
-      console.log('Fetched events:', data); // Debug log
       setEvents(data || []);
     } catch (error) {
       console.error('Error:', error);
@@ -93,39 +93,30 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
     }
   };
 
-  const filteredEvents = events.filter(event => {
-    const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          event.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          event.location.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    let matchesPrice = true;
-    if (filterPrice === "free") {
-      matchesPrice = event.price === 0;
-    } else if (filterPrice === "paid") {
-      matchesPrice = event.price > 0;
-    }
-
-    return matchesSearch && matchesPrice;
+  const filteredEvents = filterPublicEvents(events, {
+    searchTerm,
+    filterPrice,
+    upcomingOnly: !showPast,
   });
 
-  const latestEvents = events.slice(0, Math.min(5, events.length));
+  const latestEvents = filterPublicEvents(events, {
+    searchTerm: "",
+    filterPrice: "all",
+    upcomingOnly: true,
+  }).slice(0, 5);
   const allEvents = filteredEvents;
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  const formatDate = (dateString: string) => formatEventWhen(dateString);
 
   const formatPrice = (price: number) => {
-    if (price === 0) return 'Free';
-    return `R${price.toFixed(2)}`;
+    if (price === 0) return "Free";
+    return formatZar(price);
+  };
+
+  const setPriceFilter = (value: string) => {
+    if (value === "all" || value === "free" || value === "paid") {
+      setFilterPrice(value);
+    }
   };
 
   if (loading) {
@@ -305,13 +296,21 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
             <select
               id="events-price-filter"
               value={filterPrice}
-              onChange={(e) => setFilterPrice(e.target.value)}
+              onChange={(e) => setPriceFilter(e.target.value)}
               className="select w-full sm:w-auto shadow-lg"
             >
               <option value="all">All Prices</option>
               <option value="free">Free</option>
               <option value="paid">Paid</option>
             </select>
+            <button
+              type="button"
+              className="btn btn-outline btn-pill"
+              aria-pressed={showPast}
+              onClick={() => setShowPast((current) => !current)}
+            >
+              {showPast ? "Showing past events" : "Show past events"}
+            </button>
           </div>
         </div>
 
@@ -322,11 +321,23 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
               <MagnifyingGlassIcon className="h-16 w-16 text-base-content/30 mx-auto mb-4" aria-hidden />
               <h3 className="text-2xl font-bold text-base-content mb-4">No events found</h3>
               <p className="text-base-content/70 mb-6">
-                {searchTerm
+                {searchTerm || filterPrice !== "all"
                   ? "Try a different search term or browse all events."
-                  : "No events are live yet — be the first to sell tickets on Tikiti."}
+                  : showPast
+                    ? "No events are live yet — be the first to sell tickets on Tikiti."
+                    : "No upcoming events right now. Check back soon, or list yours free."}
               </p>
-              {!searchTerm && (
+              {!showPast && !searchTerm && filterPrice === "all" && events.some((event) => !isUpcomingListing(event.date)) && (
+                <button type="button" className="btn btn-outline btn-pill mb-3" onClick={() => setShowPast(true)}>
+                  See past events
+                </button>
+              )}
+              {!searchTerm && filterPrice === "all" && !showPast && (
+                <CtaLink href={SELL_PATH} variant="primary" className="w-full">
+                  List yours free
+                </CtaLink>
+              )}
+              {!searchTerm && filterPrice === "all" && showPast && events.length === 0 && (
                 <CtaLink href="/dashboard/create-event" variant="primary" className="w-full">
                   Create the first event
                 </CtaLink>
@@ -338,7 +349,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {allEvents.map((event) => (
               <Link key={event.id} href={`/events/${event.id}`} className="block group">
-                <div className="card card-border bg-base-100 shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 h-full">
+                <div className="card card-border bg-base-100 shadow-sm overflow-hidden h-full">
                   {event.poster_url && (
                     <div className="relative w-full h-48 overflow-hidden">
                       <Image
@@ -365,7 +376,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                         {formatDate(event.date)}
                       </div>
                       <div className="flex items-center text-sm text-base-content/70">
-                        <MapPinIcon className="h-4 w-4 mr-2 text-info" />
+                        <MapPinIcon className="h-4 w-4 mr-2 text-primary" />
                         {event.location}
                       </div>
                       <div className="flex items-center text-sm text-base-content/70">
@@ -373,7 +384,7 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                         {formatPrice(event.price)}
                       </div>
                       <div className="flex items-center text-sm text-base-content/70">
-                        <UserIcon className="h-4 w-4 mr-2 text-warning" />
+                        <UserIcon className="h-4 w-4 mr-2 text-primary" />
                         {event.total_tickets} tickets available
                       </div>
                     </div>
@@ -382,10 +393,14 @@ function EventsPageContent({ initialEvents = [] }: { initialEvents?: Event[] }) 
                       <span className="text-2xl font-bold text-primary">
                         {formatPrice(event.price)}
                       </span>
-                      <span className="btn btn-primary btn-sm gap-2 pointer-events-none">
-                        Get tickets
-                        <ArrowRightIcon className="h-4 w-4" aria-hidden />
-                      </span>
+                      {isUpcomingListing(event.date) ? (
+                        <span className="btn btn-primary btn-sm gap-2 pointer-events-none">
+                          Get tickets
+                          <ArrowRightIcon className="h-4 w-4" aria-hidden />
+                        </span>
+                      ) : (
+                        <span className="btn btn-sm btn-disabled pointer-events-none">Event ended</span>
+                      )}
                     </div>
                   </div>
                 </div>

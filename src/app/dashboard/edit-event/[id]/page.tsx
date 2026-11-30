@@ -19,6 +19,7 @@ import {
   MapPinIcon
 } from '@heroicons/react/24/outline';
 import DoorTeamSection from "@/components/DoorTeamSection";
+import EditEventSectionNav from "@/components/EditEventSectionNav";
 import {
   parseNumericFieldValue,
   parsePositiveIntFieldValue,
@@ -43,6 +44,8 @@ export default function EditEvent() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [eventNotFound, setEventNotFound] = useState(false);
+  const [doorCount, setDoorCount] = useState(0);
+  const [activeSection, setActiveSection] = useState<"details" | "door">("details");
   const router = useRouter();
   const params = useParams();
   const eventId = params.id as string;
@@ -125,6 +128,15 @@ export default function EditEvent() {
 
     checkAuthAndLoadEvent();
   }, [router, eventId, loadEventData]);
+
+  useEffect(() => {
+    const readHash = () => {
+      setActiveSection(window.location.hash === "#door-team" ? "door" : "details");
+    };
+    readHash();
+    window.addEventListener("hashchange", readHash);
+    return () => window.removeEventListener("hashchange", readHash);
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -217,7 +229,7 @@ export default function EditEvent() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-base-200">
+      <div className="flex min-h-[60vh] items-center justify-center bg-base-200">
         <div className="text-center">
           <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
           <p className="mt-4 text-lg font-medium text-base-content/70">Loading event...</p>
@@ -228,7 +240,7 @@ export default function EditEvent() {
 
   if (eventNotFound) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-base-200">
+      <div className="flex min-h-[60vh] items-center justify-center bg-base-200">
         <div className="text-center">
           <div className="card card-border bg-base-100 shadow-md mx-auto max-w-md">
             <div className="card-body items-center text-center">
@@ -252,7 +264,7 @@ export default function EditEvent() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-base-200">
+      <div className="flex min-h-[60vh] items-center justify-center bg-base-200">
         <div className="text-center">
           <div className="card card-border bg-base-100 shadow-md mx-auto max-w-md">
             <div className="card-body items-center text-center">
@@ -272,15 +284,8 @@ export default function EditEvent() {
   }
 
   return (
-    <div className="min-h-screen bg-base-200">
+    <div className="bg-base-200">
       <section className="relative overflow-hidden bg-primary py-12 text-primary-content">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 h-32 w-32 animate-bounce rounded-full bg-primary-content"></div>
-          <div className="absolute top-20 right-20 h-24 w-24 animate-pulse rounded-full bg-primary-content"></div>
-          <div className="absolute bottom-10 left-1/4 h-20 w-20 animate-spin rounded-full bg-primary-content"></div>
-          <div className="absolute bottom-20 right-1/3 h-28 w-28 animate-bounce rounded-full bg-primary-content"></div>
-        </div>
-
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -312,9 +317,10 @@ export default function EditEvent() {
         </div>
       </section>
 
-      <section className="py-16">
+      <section className="py-8 sm:py-12">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="card card-border bg-base-100 shadow-md">
+          <EditEventSectionNav active={activeSection} doorCount={doorCount} />
+          <div id="event-details" className="card card-border scroll-mt-24 bg-base-100 shadow-md">
             <div className="bg-primary px-8 py-6 text-primary-content">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-box bg-primary-content/20">
@@ -463,7 +469,7 @@ export default function EditEvent() {
                   <button
                     type="button"
                     onClick={() => router.push('/dashboard')}
-                    className="btn btn-ghost flex-1"
+                    className="btn btn-ghost btn-pill flex-1"
                   >
                     <XCircleIcon className="h-5 w-5" />
                     Cancel
@@ -471,7 +477,7 @@ export default function EditEvent() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="btn btn-primary flex-1"
+                    className="btn btn-primary btn-pill flex-1"
                   >
                     {submitting ? (
                       <>
@@ -487,12 +493,12 @@ export default function EditEvent() {
                   </button>
                 </div>
               </form>
-
-              {!eventNotFound && user && (
-                <DoorTeamSection eventId={eventId} />
-              )}
             </div>
           </div>
+
+          {!eventNotFound && user && (
+            <DoorTeamSection eventId={eventId} onCountChange={setDoorCount} />
+          )}
         </div>
       </section>
     </div>

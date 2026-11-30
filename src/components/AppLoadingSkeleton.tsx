@@ -33,7 +33,7 @@ function SearchFiltersSkeleton() {
 
 function BrowseSectionSkeleton() {
   return (
-    <main className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
+    <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
         <Skeleton className="h-10 w-64 mx-auto mb-4 rounded-lg" />
         <Skeleton className="h-5 w-96 max-w-full mx-auto rounded-lg" />
@@ -44,7 +44,7 @@ function BrowseSectionSkeleton() {
           <EventCardSkeleton key={i} />
         ))}
       </div>
-    </main>
+    </div>
   );
 }
 
